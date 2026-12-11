@@ -3,378 +3,310 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from pathlib import Path
+import random
 
-st.set_page_config(
-    page_title="Dashboard SPAB Indonesia",
-    page_icon="🏫",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
+st.set_page_config(page_title="SPAB Indonesia", page_icon="🏫", layout="wide")
 
-# --------------------------- TEMA ---------------------------
+# ---------- LANGUAGE ----------
 with st.sidebar:
-    st.title("⚙️ Pengaturan Dashboard")
-    mode = st.radio("Mode tampilan", ["Terang", "Gelap"], horizontal=True, index=0)
-    st.caption("Pilih mode sesuai kenyamanan membaca.")
+    lang = st.radio("Language / Bahasa", ["Indonesia", "English"], horizontal=True)
+    dark = st.toggle("🌙 Dark mode / Mode gelap", value=False)
+    st.divider()
 
-dark = mode == "Gelap"
-# Palet konsisten: biru, merah, putih, hitam.
+ID = lang == "Indonesia"
+def tr(id_text, en_text):
+    return id_text if ID else en_text
+
+# ---------- THEME: explicit foreground/background colors ----------
 if dark:
-    page_bg, panel_bg, text_color = "#101827", "#182338", "#FFFFFF"
-    muted, border, grid = "#D2D9E5", "#34435C", "#34435C"
-    plot_template = "plotly_dark"
+    BG, PANEL, TEXT, MUTED, BORDER = "#171717", "#242424", "#FFFFFF", "#E5E5E5", "#454545"
+    RED, RED2, WHITE, BLACK = "#EF4444", "#991B1B", "#FFFFFF", "#111111"
+    PLOT = "plotly_dark"
 else:
-    page_bg, panel_bg, text_color = "#FFFFFF", "#F2F5F9", "#111827"
-    muted, border, grid = "#374151", "#D5DCE6", "#E3E8EF"
-    plot_template = "plotly_white"
+    BG, PANEL, TEXT, MUTED, BORDER = "#FFF8F8", "#FFFFFF", "#202020", "#555555", "#F0CACA"
+    RED, RED2, WHITE, BLACK = "#C62828", "#8E1717", "#FFFFFF", "#171717"
+    PLOT = "plotly_white"
 
 st.markdown(f"""
 <style>
-:root {{ color-scheme: {"dark" if dark else "light"}; }}
-.stApp {{ background: {page_bg} !important; color: {text_color} !important; }}
-[data-testid="stHeader"] {{ background: {page_bg} !important; }}
-[data-testid="stSidebar"] {{ background: {panel_bg} !important; }}
-[data-testid="stSidebar"] *, .stApp p, .stApp span, .stApp label,
-.stApp li, .stApp h1, .stApp h2, .stApp h3, .stApp h4,
-[data-testid="stMarkdownContainer"] {{ color: {text_color} !important; }}
-[data-testid="stCaptionContainer"] {{ color: {muted} !important; }}
-[data-testid="stMetric"] {{ background: {panel_bg}; border: 1px solid {border}; padding: 16px; border-radius: 14px; }}
-[data-testid="stMetricLabel"] p {{ color: {muted} !important; }}
-[data-testid="stMetricValue"] {{ color: {text_color} !important; }}
-[data-baseweb="select"] > div, [data-baseweb="input"] > div,
-[data-testid="stTextInput"] input, [data-testid="stNumberInput"] input,
-[data-testid="stTextArea"] textarea {{ background: {panel_bg} !important; color: {text_color} !important; }}
-[data-baseweb="select"] *, [data-baseweb="popover"] *, [role="listbox"] * {{ color: #111827 !important; }}
-.stTabs [data-baseweb="tab"] {{ color: {text_color} !important; }}
-.hero {{ padding: 26px 28px; border-radius: 18px; margin-bottom: 18px;
-  background: linear-gradient(110deg, #123B78, #1769AA 68%, #C62828); color: #FFFFFF !important; }}
-.hero h1, .hero p {{ color: #FFFFFF !important; }}
-.section-card {{ background: {panel_bg}; border: 1px solid {border}; border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; }}
-.spab-mascot {{ display:inline-block; font-size: 2rem; animation: bob 2.4s ease-in-out infinite; }}
-@keyframes bob {{ 0%,100% {{ transform: translateY(0) rotate(-5deg); }} 50% {{ transform: translateY(-9px) rotate(5deg); }} }}
-@keyframes sparkle {{ 0%,100% {{ opacity:.45; transform:scale(.9); }} 50% {{ opacity:1; transform:scale(1.12); }} }}
-.sparkle {{ display:inline-block; animation:sparkle 1.8s ease-in-out infinite; }}
-.stButton > button[kind="primary"] {{ background: #C62828 !important; border-color:#C62828 !important; color:#FFFFFF !important; }}
-hr {{ border-color: {border}; }}
+:root {{ color-scheme: {'dark' if dark else 'light'}; }}
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
+  background: {BG} !important; color: {TEXT} !important;
+}}
+html, body, [class*="css"], p, span, label, li, h1, h2, h3, h4, h5, h6,
+[data-testid="stMarkdownContainer"], [data-testid="stWidgetLabel"],
+[data-testid="stMetricLabel"], [data-testid="stMetricValue"],
+[data-testid="stCaptionContainer"], .stSelectbox, .stRadio, .stCheckbox {{
+  color: {TEXT} !important;
+}}
+[data-testid="stSidebar"] {{ background: {PANEL} !important; }}
+[data-testid="stSidebar"] * {{ color: {TEXT} !important; }}
+[data-testid="stMetric"] {{
+  background: {PANEL} !important; border: 1px solid {BORDER} !important;
+  padding: 16px !important; border-radius: 15px !important;
+  box-shadow: 0 4px 16px rgba(120,0,0,.07);
+}}
+[data-testid="stMetricLabel"] {{ color: {MUTED} !important; }}
+[data-testid="stMetricValue"] {{ color: {RED} !important; font-weight: 800 !important; }}
+div[data-baseweb="select"] > div, .stTextInput input, .stNumberInput input,
+.stTextArea textarea {{ background: {PANEL} !important; color: {TEXT} !important; }}
+.stButton > button, .stDownloadButton > button {{
+  background: {RED} !important; color: #FFFFFF !important;
+  border: 0 !important; border-radius: 10px !important; font-weight: 700 !important;
+}}
+.stButton > button:hover, .stDownloadButton > button:hover {{
+  background: {RED2} !important; color: #FFFFFF !important;
+}}
+[data-testid="stExpander"] {{ background: {PANEL} !important; border: 1px solid {BORDER} !important; border-radius: 12px !important; }}
+[data-testid="stDataFrame"], [data-testid="stTable"] {{ background: {PANEL} !important; }}
+.hero {{
+  background: linear-gradient(115deg, {RED2}, {RED}, #E85D5D);
+  color: #FFFFFF !important; padding: 26px 30px; border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(150,0,0,.18); margin-bottom: 18px;
+}}
+.hero * {{ color: #FFFFFF !important; }}
+.small-note {{ color: {MUTED} !important; font-size: .88rem; }}
+.pill {{ display:inline-block; background:{RED}; color:#fff; padding:5px 11px; border-radius:99px; font-size:12px; }}
+div[data-testid="stTabs"] button {{ color: {TEXT} !important; }}
+div[data-testid="stTabs"] button[aria-selected="true"] {{ color: {RED} !important; border-bottom-color:{RED} !important; }}
 </style>
 """, unsafe_allow_html=True)
 
-# --------------------------- DATA ---------------------------
-BASE_DIR = Path(__file__).resolve().parent
-DATA_CANDIDATES = [
-    BASE_DIR / "spab_demo_indonesia.csv",
-    BASE_DIR / "data" / "spab_demo_indonesia.csv"
-]
+# ---------- DATA ----------
+DATA = Path(__file__).parent / "spab_demo_indonesia.csv"
 
 @st.cache_data
 def load_demo():
-    for path in DATA_CANDIDATES:
-        if path.exists():
-            return pd.read_csv(path)
-    raise FileNotFoundError(
-        "Dataset tidak ditemukan. Letakkan spab_demo_indonesia.csv "
-        "sejajar dengan app.py di repository GitHub."
-    )
+    if DATA.exists():
+        return pd.read_csv(DATA)
+    return pd.DataFrame(columns=[
+        "provinsi","wilayah","sekolah_terdata","risiko_utama","risiko_tinggi",
+        "jalur_evakuasi_pct","titik_kumpul_pct","rambu_pct","simulasi_pct","skor_kesiapsiagaan"
+    ])
 
-REQUIRED = [
-    "provinsi", "wilayah", "sekolah_terdata", "risiko_utama",
-    "risiko_tinggi", "jalur_evakuasi_pct", "titik_kumpul_pct",
-    "rambu_pct", "simulasi_pct", "skor_kesiapsiagaan"
-]
-
+demo = load_demo()
+st.sidebar.title(tr("⚙️ Filter SPAB", "⚙️ SPAB Filters"))
+uploaded = st.sidebar.file_uploader(tr("Unggah data SPAB (CSV)", "Upload SPAB data (CSV)"), type=["csv"])
 try:
-    uploaded = st.sidebar.file_uploader("Unggah data SPAB (CSV)", type=["csv"])
-    df = pd.read_csv(uploaded) if uploaded is not None else load_demo()
-    missing = [c for c in REQUIRED if c not in df.columns]
-    if missing:
-        st.error("Kolom CSV belum lengkap: " + ", ".join(missing))
-        st.stop()
+    df = pd.read_csv(uploaded) if uploaded is not None else demo.copy()
 except Exception as exc:
-    st.error("Data SPAB gagal dimuat.")
-    st.exception(exc)
-    st.info("Pastikan file CSV berada di folder utama repository dan namanya tepat: spab_demo_indonesia.csv")
+    st.error(f"CSV error: {exc}")
     st.stop()
 
-for col in ["sekolah_terdata", "risiko_tinggi", "jalur_evakuasi_pct",
-            "titik_kumpul_pct", "rambu_pct", "simulasi_pct",
-            "skor_kesiapsiagaan"]:
-    df[col] = pd.to_numeric(df[col], errors="coerce")
+required = ["provinsi"]
+if not all(c in df.columns for c in required):
+    st.error(tr("CSV wajib memiliki kolom 'provinsi'.", "CSV must contain a 'provinsi' column."))
+    st.stop()
 
-df = df.dropna(subset=["provinsi"]).copy()
-if uploaded is None:
-    st.sidebar.info("Data bawaan adalah data demo sintetis, bukan statistik resmi.")
+# Fill optional columns so charts don't crash on partial uploads
+defaults = {
+    "wilayah":"Tidak diketahui", "sekolah_terdata":0, "risiko_utama":"Belum diisi",
+    "risiko_tinggi":0, "jalur_evakuasi_pct":0, "titik_kumpul_pct":0,
+    "rambu_pct":0, "simulasi_pct":0, "skor_kesiapsiagaan":0
+}
+for col, val in defaults.items():
+    if col not in df.columns:
+        df[col] = val
+for col in ["sekolah_terdata","risiko_tinggi","jalur_evakuasi_pct","titik_kumpul_pct","rambu_pct","simulasi_pct","skor_kesiapsiagaan"]:
+    df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
 
-# --------------------------- FILTER ---------------------------
-prov_options = ["Seluruh Indonesia"] + sorted(df["provinsi"].astype(str).unique().tolist())
-prov = st.sidebar.selectbox("Pilih provinsi", prov_options)
-region_options = ["Semua kawasan"] + sorted(df["wilayah"].dropna().astype(str).unique().tolist())
-region = st.sidebar.selectbox("Pilih kawasan", region_options)
-
+provinces = ["Seluruh Indonesia"] + sorted(df["provinsi"].dropna().astype(str).unique().tolist())
+province = st.sidebar.selectbox(tr("Pilih provinsi", "Select province"), provinces)
+regions = ["Semua kawasan"] + sorted(df["wilayah"].dropna().astype(str).unique().tolist())
+region = st.sidebar.selectbox(tr("Pilih kawasan", "Select region"), regions)
 view = df.copy()
-if prov != "Seluruh Indonesia":
-    view = view[view["provinsi"].astype(str) == prov]
+if province != "Seluruh Indonesia":
+    view = view[view["provinsi"].astype(str) == province]
 if region != "Semua kawasan":
     view = view[view["wilayah"].astype(str) == region]
-if view.empty:
-    st.warning("Tidak ada data untuk filter yang dipilih.")
-    st.stop()
 
-# --------------------------- HELPERS ---------------------------
-def chart_layout(fig, height=400):
-    fig.update_layout(
-        template=plot_template, height=height,
-        paper_bgcolor=panel_bg, plot_bgcolor=panel_bg,
-        font=dict(color=text_color),
-        margin=dict(l=20, r=20, t=55, b=25),
-        legend=dict(font=dict(color=text_color)),
-    )
-    fig.update_xaxes(gridcolor=grid, zerolinecolor=grid)
-    fig.update_yaxes(gridcolor=grid, zerolinecolor=grid)
-    return fig
-
-def safe_mean(col):
-    return float(view[col].mean()) if view[col].notna().any() else 0.0
-
-# --------------------------- HEADER ---------------------------
-st.markdown("""
+st.markdown(f"""
 <div class="hero">
-  <h1>🏫 Dashboard SPAB Indonesia</h1>
-  <p>Monitoring risiko bencana, keamanan fasilitas, dan kesiapsiagaan satuan pendidikan.</p>
+  <div style="font-size:13px;letter-spacing:2px;font-weight:700">INDONESIA • SCHOOL SAFETY</div>
+  <h1 style="margin:8px 0 4px;font-size:34px">🏫 SPAB INDONESIA</h1>
+  <div style="font-size:16px">{tr("Satuan Pendidikan Aman Bencana", "Safe School Disaster Preparedness")}</div>
+  <div style="margin-top:12px;font-size:13px;opacity:.95">{tr("Monitoring risiko, fasilitas keselamatan, dan kesiapsiagaan sekolah di seluruh provinsi.", "Monitoring hazards, safety facilities, and school preparedness across all provinces.")}</div>
 </div>
 """, unsafe_allow_html=True)
 
-tabs = st.tabs(["📊 Ringkasan", "⚠️ Analisis Risiko", "🗺️ Data Provinsi",
-                "🎮 Game Simulasi", "📘 Panduan"])
+if df.empty:
+    st.warning(tr("Data belum tersedia. Periksa file spab_demo_indonesia.csv atau unggah CSV.", "No data available. Check spab_demo_indonesia.csv or upload a CSV."))
 
-# --------------------------- RINGKASAN ---------------------------
+tabs = st.tabs([
+    tr("📊 Ringkasan", "📊 Overview"),
+    tr("🗺️ Peta Risiko", "🗺️ Risk Map"),
+    tr("📈 Analisis", "📈 Analytics"),
+    tr("🏫 Data Provinsi", "🏫 Province Data"),
+    tr("🎮 7 Game Siaga", "🎮 7 Safety Games"),
+    tr("📘 Panduan", "📘 Guide")
+])
+
+# Province centroid coordinates, for visualization only (not hazard measurements)
+coords = {
+"Aceh":(4.7,96.7),"Sumatera Utara":(2.2,99.0),"Sumatera Barat":(-0.7,100.5),"Riau":(0.5,101.8),
+"Jambi":(-1.6,103.6),"Sumatera Selatan":(-3.2,104.2),"Bengkulu":(-3.8,102.3),"Lampung":(-4.9,105.0),
+"Kepulauan Bangka Belitung":(-2.2,106.1),"Kepulauan Riau":(3.9,108.2),"DKI Jakarta":(-6.2,106.8),
+"Jawa Barat":(-6.9,107.6),"Jawa Tengah":(-7.2,110.1),"DI Yogyakarta":(-7.8,110.4),"Jawa Timur":(-7.7,112.5),
+"Banten":(-6.4,106.1),"Bali":(-8.4,115.2),"Nusa Tenggara Barat":(-8.6,117.4),
+"Nusa Tenggara Timur":(-9.2,123.5),"Kalimantan Barat":(0.0,110.0),"Kalimantan Tengah":(-1.6,113.5),
+"Kalimantan Selatan":(-3.0,115.4),"Kalimantan Timur":(0.5,116.4),"Kalimantan Utara":(3.0,116.2),
+"Sulawesi Utara":(1.3,124.9),"Sulawesi Tengah":(-1.4,121.4),"Sulawesi Selatan":(-3.7,119.9),
+"Sulawesi Tenggara":(-4.0,122.0),"Gorontalo":(0.6,123.0),"Sulawesi Barat":(-2.5,119.3),
+"Maluku":(-3.2,130.0),"Maluku Utara":(1.5,127.8),"Papua":(-4.3,138.5),
+"Papua Barat":(-1.3,133.8),"Papua Selatan":(-7.5,139.5),"Papua Tengah":(-3.5,136.5),
+"Papua Pegunungan":(-4.0,139.0),"Papua Barat Daya":(-0.8,131.3)
+}
+def make_plot(fig, height=420):
+    fig.update_layout(template=PLOT, height=height, margin=dict(l=10,r=10,t=45,b=10),
+                      paper_bgcolor=PANEL, plot_bgcolor=PANEL, font=dict(color=TEXT),
+                      title_font=dict(color=TEXT))
+    return fig
+
 with tabs[0]:
-    st.subheader("Ringkasan indikator")
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Sekolah terdata (demo)", f"{int(view['sekolah_terdata'].fillna(0).sum()):,}")
-    c2.metric("Provinsi ditampilkan", f"{view['provinsi'].nunique()} / 38")
-    c3.metric("Skor kesiapsiagaan", f"{safe_mean('skor_kesiapsiagaan'):.1f}/100")
-    c4.metric("Cakupan simulasi", f"{safe_mean('simulasi_pct'):.1f}%")
-    st.caption("Angka bawaan merupakan data sintetis untuk demonstrasi, bukan statistik resmi.")
-
-    left, right = st.columns(2)
+    st.subheader(tr("Ringkasan nasional", "National overview"))
+    c1,c2,c3,c4 = st.columns(4)
+    c1.metric(tr("Provinsi ditampilkan","Provinces shown"), f"{view.provinsi.nunique()}/38")
+    c2.metric(tr("Sekolah terdata*","Schools recorded*"), f"{int(view.sekolah_terdata.sum()):,}")
+    c3.metric(tr("Skor kesiapsiagaan*","Preparedness score*"), f"{view.skor_kesiapsiagaan.mean():.1f}/100" if len(view) else "0")
+    c4.metric(tr("Cakupan simulasi*","Drill coverage*"), f"{view.simulasi_pct.mean():.1f}%" if len(view) else "0%")
+    st.caption(tr("*Angka mengikuti data yang dimuat. Data bawaan bersifat sintetis/demonstrasi, bukan statistik resmi.",
+                  "*Figures reflect the loaded dataset. Built-in values are synthetic/demo data, not official statistics."))
+    left,right = st.columns(2)
     with left:
-        st.markdown("#### Skor kesiapsiagaan per provinsi")
-        ranked = view.sort_values("skor_kesiapsiagaan", ascending=True)
-        fig = px.bar(ranked, x="skor_kesiapsiagaan", y="provinsi", orientation="h",
-                     color="skor_kesiapsiagaan", color_continuous_scale=[[0, "#C62828"], [0.5, "#1769AA"], [1, "#111827"]],
-                     range_x=[0, 100], labels={"skor_kesiapsiagaan": "Skor", "provinsi": "Provinsi"})
-        fig.update_layout(coloraxis_showscale=False)
-        st.plotly_chart(chart_layout(fig, max(420, 28 * len(ranked))), use_container_width=True)
-
+        st.plotly_chart(make_plot(px.bar(view.sort_values("skor_kesiapsiagaan"), x="skor_kesiapsiagaan", y="provinsi",
+            orientation="h", color_discrete_sequence=[RED], title=tr("Skor kesiapsiagaan per provinsi","Preparedness score by province"))), use_container_width=True)
     with right:
-        st.markdown("#### Komposisi data sekolah per kawasan")
-        area = view.groupby("wilayah", as_index=False)["sekolah_terdata"].sum()
-        fig = px.pie(area, names="wilayah", values="sekolah_terdata", hole=0.55,
-                     color_discrete_sequence=["#1769AA", "#C62828", "#111827", "#6B7280", "#4B83C3", "#E05A5A"])
-        fig.update_traces(textposition="inside", textinfo="percent+label")
-        st.plotly_chart(chart_layout(fig, 420), use_container_width=True)
+        risk = view.groupby("risiko_utama", dropna=False).size().reset_index(name="jumlah")
+        st.plotly_chart(make_plot(px.pie(risk, names="risiko_utama", values="jumlah", hole=.58,
+            color_discrete_sequence=[RED,"#F59E0B","#555555","#FCA5A5","#9CA3AF"],
+            title=tr("Komposisi risiko utama","Main hazard composition"))), use_container_width=True)
+    with st.expander(tr("Lihat catatan data", "View data notes"), expanded=False):
+        st.write(tr("Data contoh hanya untuk demonstrasi antarmuka. Jangan gunakan untuk menetapkan tingkat bahaya atau kebijakan.",
+                    "Sample data is for interface demonstration only. Do not use it to determine hazard levels or policy."))
 
-    st.markdown("#### Perbandingan komponen kesiapsiagaan")
-    component_cols = ["jalur_evakuasi_pct", "titik_kumpul_pct", "rambu_pct", "simulasi_pct"]
-    labels = ["Jalur evakuasi", "Titik kumpul", "Rambu", "Simulasi"]
-    comp = pd.DataFrame({"Komponen": labels, "Cakupan (%)": [safe_mean(c) for c in component_cols]})
-    fig = px.bar(comp, x="Komponen", y="Cakupan (%)", text_auto=".1f",
-                 color="Cakupan (%)", color_continuous_scale=[[0, "#C62828"], [0.5, "#1769AA"], [1, "#111827"]], range_y=[0, 100])
-    fig.update_layout(coloraxis_showscale=False)
-    st.plotly_chart(chart_layout(fig, 360), use_container_width=True)
-
-    low, high = st.columns(2)
-    with low:
-        st.markdown("#### 5 provinsi dengan skor terendah")
-        bottom = view.nsmallest(5, "skor_kesiapsiagaan")[["provinsi", "skor_kesiapsiagaan"]]
-        st.dataframe(bottom, hide_index=True, use_container_width=True)
-    with high:
-        st.markdown("#### 5 provinsi dengan skor tertinggi")
-        top = view.nlargest(5, "skor_kesiapsiagaan")[["provinsi", "skor_kesiapsiagaan"]]
-        st.dataframe(top, hide_index=True, use_container_width=True)
-
-# --------------------------- ANALISIS RISIKO ---------------------------
 with tabs[1]:
-    st.subheader("Eksplorasi risiko bencana")
-    l, r = st.columns(2)
-    risk_counts = view["risiko_utama"].fillna("Belum diisi").value_counts().rename_axis("Jenis risiko").reset_index(name="Jumlah provinsi")
-    with l:
-        st.markdown("#### Distribusi jenis risiko utama")
-        fig = px.pie(risk_counts, names="Jenis risiko", values="Jumlah provinsi", hole=0.48,
-                     color_discrete_sequence=["#1769AA", "#C62828", "#111827", "#6B7280", "#4B83C3", "#E05A5A"])
-        st.plotly_chart(chart_layout(fig, 390), use_container_width=True)
-    with r:
-        st.markdown("#### Hubungan indikator risiko dan kesiapsiagaan")
-        fig = px.scatter(view, x="risiko_tinggi", y="skor_kesiapsiagaan",
-                         size="sekolah_terdata", color="risiko_utama",
-                         hover_name="provinsi",
-                         labels={"risiko_tinggi": "Indikator risiko tinggi (demo)",
-                                 "skor_kesiapsiagaan": "Skor kesiapsiagaan"})
-        st.plotly_chart(chart_layout(fig, 390), use_container_width=True)
+    st.subheader(tr("Peta interaktif Indonesia", "Interactive map of Indonesia"))
+    st.write(tr("Pilih provinsi pada peta untuk meninjau indikator pada dataset.", "Select a province on the map to inspect dataset indicators."))
+    mapdf = view.copy()
+    mapdf["lat"] = mapdf["provinsi"].map(lambda x: coords.get(str(x), (None,None))[0])
+    mapdf["lon"] = mapdf["provinsi"].map(lambda x: coords.get(str(x), (None,None))[1])
+    mapdf = mapdf.dropna(subset=["lat","lon"])
+    if len(mapdf):
+        mapdf["level"] = mapdf["risiko_tinggi"].apply(lambda x: tr("Indikator tinggi (data)", "High indicator (data)") if x >= 1 else tr("Indikator lainnya (data)", "Other indicator (data)"))
+        fig = px.scatter_geo(mapdf, lat="lat", lon="lon", hover_name="provinsi",
+            hover_data={"risiko_utama":True,"risiko_tinggi":True,"skor_kesiapsiagaan":True,"lat":False,"lon":False},
+            color="level", size="sekolah_terdata", size_max=24,
+            color_discrete_map={tr("Indikator tinggi (data)", "High indicator (data)"):RED,
+                                tr("Indikator lainnya (data)", "Other indicator (data)"):"#F4A6A6"},
+            scope="asia", projection="natural earth",
+            title=tr("Sebaran indikator provinsi (bukan peta resmi bahaya)", "Provincial indicator distribution (not an official hazard map)"))
+        fig.update_geos(fitbounds="locations", visible=True, showcountries=True, countrycolor="#888888",
+                        showland=True, landcolor="#F2EAEA" if not dark else "#333333",
+                        showocean=True, oceancolor=BG, lataxis_range=[-12,8], lonaxis_range=[94,142])
+        st.plotly_chart(make_plot(fig, 600), use_container_width=True)
+    else:
+        st.info(tr("Belum ada nama provinsi yang cocok dengan titik peta.", "No province names matched the map coordinates."))
+    st.warning(tr("Penting: titik dan warna peta menggambarkan kolom indikator dalam CSV. Data demo bukan pemetaan bahaya faktual. Untuk peta rawan resmi, unggah data terverifikasi dari BNPB/BMKG/PVMBG atau instansi berwenang.",
+                  "Important: map points and colors visualize indicator columns in the CSV. Demo data is not a factual hazard map. Upload verified data from BNPB/BMKG/PVMBG or authorized agencies for official hazard mapping."))
 
-    st.markdown("#### Peta panas komponen kesiapsiagaan")
-    heat = view.set_index("provinsi")[component_cols].rename(columns=dict(zip(
-        component_cols, ["Jalur evakuasi", "Titik kumpul", "Rambu", "Simulasi"])))
-    fig = px.imshow(heat, aspect="auto", color_continuous_scale=[[0, "#FFFFFF"], [0.5, "#4B83C3"], [1, "#C62828"]],
-                    labels=dict(x="Komponen", y="Provinsi", color="Cakupan (%)"))
-    st.plotly_chart(chart_layout(fig, max(360, 28 * len(heat))), use_container_width=True)
-
-    if prov != "Seluruh Indonesia":
-        st.markdown("#### Profil kesiapsiagaan provinsi terpilih")
-        row = view.iloc[0]
-        radar_labels = ["Jalur evakuasi", "Titik kumpul", "Rambu", "Simulasi"]
-        radar_values = [row[c] for c in component_cols]
-        radar = go.Figure()
-        radar.add_trace(go.Scatterpolar(r=radar_values + radar_values[:1],
-                                        theta=radar_labels + radar_labels[:1],
-                                        fill="toself", name=str(row["provinsi"])))
-        radar.update_layout(polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
-                            showlegend=False)
-        st.plotly_chart(chart_layout(radar, 390), use_container_width=True)
-
-    st.warning("Gunakan kajian risiko dan data terverifikasi untuk keputusan nyata. Visualisasi data demo hanya untuk pembelajaran.")
-
-# --------------------------- DATA PROVINSI ---------------------------
 with tabs[2]:
-    st.subheader("Direktori provinsi")
-    st.write(f"Menampilkan **{len(view)}** baris data sesuai filter.")
-    st.dataframe(view, use_container_width=True, hide_index=True)
-    st.download_button("⬇️ Unduh data yang ditampilkan",
-                       view.to_csv(index=False).encode("utf-8"),
-                       "spab_indonesia.csv", "text/csv")
-    st.markdown("#### Ringkasan per kawasan")
-    area_summary = view.groupby("wilayah", as_index=False).agg(
-        Jumlah_Provinsi=("provinsi", "nunique"),
-        Sekolah_Demo=("sekolah_terdata", "sum"),
-        Rata_rata_Skor=("skor_kesiapsiagaan", "mean")
-    )
-    st.dataframe(area_summary, use_container_width=True, hide_index=True)
+    st.subheader(tr("Analisis kesiapsiagaan", "Preparedness analytics"))
+    components = pd.DataFrame({
+        tr("Komponen","Component"): [tr("Jalur evakuasi","Evacuation routes"),tr("Titik kumpul","Assembly points"),tr("Rambu","Safety signs"),tr("Simulasi","Drills")],
+        tr("Cakupan (%)","Coverage (%)"): [view[c].mean() for c in ["jalur_evakuasi_pct","titik_kumpul_pct","rambu_pct","simulasi_pct"]]
+    })
+    a,b = st.columns(2)
+    with a:
+        st.plotly_chart(make_plot(px.bar(components, x=tr("Komponen","Component"), y=tr("Cakupan (%)","Coverage (%)"),
+            color_discrete_sequence=[RED], range_y=[0,100], text_auto=".1f",
+            title=tr("Cakupan komponen SPAB","SPAB component coverage"))), use_container_width=True)
+    with b:
+        st.plotly_chart(make_plot(px.scatter(view, x="risiko_tinggi", y="skor_kesiapsiagaan",
+            size="sekolah_terdata", color="risiko_utama", hover_name="provinsi",
+            title=tr("Indikator risiko dan kesiapsiagaan","Risk indicator vs preparedness"))), use_container_width=True)
+    st.dataframe(components, use_container_width=True, hide_index=True)
 
-# --------------------------- GAME ---------------------------
 with tabs[3]:
-    st.subheader("🎮 Zona Game SPAB — 7 permainan interaktif")
-    st.markdown('<div class="section-card"><span class="spab-mascot">🏫</span> <b>Selamat datang, Agen Siaga!</b> <span class="sparkle">✨</span><br>Belajar kesiapsiagaan lewat tantangan singkat. Kumpulkan poin dan jadilah Sahabat Sekolah Aman Bencana!</div>', unsafe_allow_html=True)
-    game_tabs = st.tabs(["1. Kuis Cepat", "2. Benar/Salah", "3. Pilih Aksi", "4. Tas Siaga", "5. Pasangkan", "6. Urutan Aman", "7. Detektif Risiko"])
+    st.subheader(tr("Direktori provinsi", "Province directory"))
+    st.dataframe(view, use_container_width=True, hide_index=True)
+    st.download_button(tr("⬇️ Unduh data CSV", "⬇️ Download CSV data"),
+        view.to_csv(index=False).encode("utf-8"), "spab_indonesia.csv", "text/csv")
 
-    def award_once(key, points):
-        if key not in st.session_state:
-            st.session_state[key] = True
-            st.session_state.spab_game_points = st.session_state.get("spab_game_points", 0) + points
-            return True
-        return False
+# ---------- 7 EDUCATIONAL MINI GAMES ----------
+games = [
+    {"name":("Kuis Cepat","Quick Quiz"),"q":("Saat gempa terjadi di kelas, tindakan awal yang tepat adalah…","During an earthquake in class, the best first action is…"),
+     "opts":(["Merunduk, berlindung, dan berpegangan","Berlari ke jendela","Menggunakan lift"],["Drop, cover, and hold on","Run to the window","Use the elevator"]), "ans":0,
+     "why":("Lindungi kepala dan tubuh, jauhi kaca, lalu evakuasi setelah guncangan berhenti sesuai arahan.","Protect your head and body, stay away from glass, then evacuate after shaking stops as directed.")},
+    {"name":("Benar atau Salah","True or False"),"q":("Saat banjir, aman menerobos arus air yang terlihat dangkal.","During a flood, it is safe to walk through moving water that looks shallow."),
+     "opts":(["Benar","Salah"],["True","False"]), "ans":1,
+     "why":("Arus dangkal pun dapat menjatuhkan dan menyeret seseorang.","Even shallow moving water can knock a person down and sweep them away.")},
+    {"name":("Pilih Aksi Teraman","Choose the Safest Action"),"q":("Tercium bau gas/asap di area sekolah. Apa tindakanmu?","You smell gas or smoke at school. What do you do?"),
+     "opts":(["Mencari sumber sendiri","Menjauh, beri tahu guru/petugas, ikuti prosedur","Menyalakan sakelar"],["Investigate alone","Move away, alert staff, follow procedures","Turn on a switch"]), "ans":1,
+     "why":("Jangan mendekati sumber bahaya atau mengoperasikan sakelar di area yang dicurigai ada gas.","Do not approach the source or operate switches where gas may be present.")},
+    {"name":("Susun Tas Siaga","Emergency Bag"),"q":("Pilih barang yang paling tepat untuk tas siaga.","Choose the most suitable emergency-bag items."),
+     "opts":(["Air minum, P3K, senter, peluit","Kaca, lilin menyala, barang pecah belah","Mainan besar saja"],["Drinking water, first aid kit, flashlight, whistle","Glass, lit candle, breakables","Only large toys"]), "ans":0,
+     "why":("Pilih kebutuhan dasar yang aman dan sesuai kebutuhan pribadi/sekolah.","Choose safe essentials suited to personal and school needs.")},
+    {"name":("Pasangkan Bencana","Match the Hazard"),"q":("Gempa kuat di wilayah pesisir: respons paling tepat?","Strong earthquake in a coastal area: best response?"),
+     "opts":(["Menuju pantai","Segera menuju tempat tinggi/menjauh dari pantai","Menunggu di tepi laut"],["Go to the beach","Move to high ground/away from the coast immediately","Wait by the shore"]), "ans":1,
+     "why":("Gempa kuat atau lama di pesisir dapat menjadi tanda tsunami. Ikuti jalur evakuasi resmi.","A strong or long coastal earthquake can be a tsunami warning. Follow official evacuation routes.")},
+    {"name":("Urutan Evakuasi","Evacuation Order"),"q":("Apa urutan yang benar saat alarm evakuasi berbunyi?","What is the correct order when an evacuation alarm sounds?"),
+     "opts":(["Panik—berlari—kembali mengambil barang","Tetap tenang—ikuti arahan—gunakan jalur aman—menuju titik kumpul","Berfoto—menunggu teman—gunakan lift"],["Panic—run—return for belongings","Stay calm—follow instructions—use safe route—go to assembly point","Take photos—wait—use elevator"]), "ans":1,
+     "why":("Tetap tenang, jangan gunakan lift, dan lakukan pendataan di titik kumpul.","Stay calm, do not use elevators, and check attendance at the assembly point.")},
+    {"name":("Detektif Risiko","Risk Detective"),"q":("Kamu melihat kabel listrik terkelupas dekat genangan air. Apa yang harus dilakukan?","You see a damaged electrical cable near pooled water. What should you do?"),
+     "opts":(["Menyentuh untuk memeriksa","Menjauhkan orang dan segera melapor kepada petugas","Menyiram dengan air"],["Touch it to inspect","Keep people away and immediately report it","Pour water on it"]), "ans":1,
+     "why":("Jangan menyentuh kabel atau air di sekitarnya. Jauhkan orang dan laporkan kepada petugas berwenang.","Do not touch the cable or nearby water. Keep people away and notify authorized staff.")}
+]
 
-    st.session_state.setdefault("spab_game_points", 0)
-    st.metric("🏅 Total poin permainan", st.session_state.spab_game_points)
-
-    # Game 1: pilihan ganda
-    with game_tabs[0]:
-        st.markdown("#### ⚡ Kuis Cepat")
-        q1 = "Saat gempa terjadi ketika kamu berada di dalam kelas, tindakan awal paling aman adalah ..."
-        a1 = ["Berlindung di bawah meja kokoh dan lindungi kepala", "Berlari ke lift", "Berdiri dekat jendela"]
-        ans = st.radio(q1, a1, key="g1_answer")
-        if st.button("Periksa Kuis", key="g1_check"):
-            if ans == a1[0]:
-                if award_once("g1_done", 10): st.success("Tepat! +10 poin 🎉")
-                else: st.info("Jawaban benar. Poin game ini sudah dihitung.")
-            else: st.error("Belum tepat. Ingat: lindungi diri saat guncangan!")
-
-    # Game 2: benar/salah
-    with game_tabs[1]:
-        st.markdown("#### ✅ Benar atau Salah")
-        st.write("Ketika terjadi kebakaran, kita boleh menggunakan lift agar lebih cepat turun.")
-        tf = st.radio("Pernyataan tersebut ...", ["Benar", "Salah"], key="g2_answer", horizontal=True)
-        if st.button("Kunci Jawaban", key="g2_check"):
-            if tf == "Salah":
-                if award_once("g2_done", 10): st.success("Betul! Jangan gunakan lift saat kebakaran. +10 poin")
-                else: st.info("Betul, poin sudah dihitung.")
-            else: st.error("Kurang tepat. Gunakan tangga/jalur evakuasi yang aman.")
-
-    # Game 3: pilih aksi dalam skenario
-    with game_tabs[2]:
-        st.markdown("#### 🚦 Pilih Aksi Teraman")
-        st.write("Kamu berada di sekolah pesisir dan merasakan gempa kuat serta lama.")
-        action = st.radio("Apa tindakanmu?", ["Segera menuju tempat tinggi melalui jalur evakuasi", "Mendekati pantai untuk melihat kondisi laut", "Menunggu teman mengunggah informasi"], key="g3_answer")
-        if st.button("Jalankan Pilihan", key="g3_check"):
-            if action.startswith("Segera"):
-                if award_once("g3_done", 15): st.success("Keputusan tepat! +15 poin 🌊")
-                else: st.info("Keputusan tepat, poin sudah dihitung.")
-            else: st.error("Gempa kuat/lama di pesisir dapat menjadi tanda bahaya tsunami. Segera evakuasi.")
-
-    # Game 4: checklist tas siaga
-    with game_tabs[3]:
-        st.markdown("#### 🎒 Susun Tas Siaga")
-        st.write("Pilih perlengkapan yang sebaiknya tersedia dalam tas siaga pribadi.")
-        essentials = ["Air minum", "Obat pribadi", "Senter", "Peluit", "Dokumen penting dalam pelindung", "Mainan besar yang berat"]
-        chosen = st.multiselect("Pilih perlengkapan", essentials, key="g4_items")
-        if st.button("Cek Tas Siaga", key="g4_check"):
-            correct_items = set(essentials[:-1])
-            if set(chosen) == correct_items:
-                if award_once("g4_done", 15): st.success("Tas siagamu lengkap! +15 poin 🎒")
-                else: st.info("Benar, poin sudah dihitung.")
-            else:
-                st.warning("Periksa lagi. Prioritaskan kebutuhan dasar, penerangan, komunikasi, dan obat pribadi.")
-
-    # Game 5: pasangkan jenis bencana dan respons
-    with game_tabs[4]:
-        st.markdown("#### 🧩 Pasangkan Bencana dengan Respons")
-        pairs = {"Gempa bumi": "Merunduk, berlindung, dan berpegangan", "Banjir": "Evakuasi ke tempat lebih tinggi", "Kebakaran": "Keluar melalui jalur aman, jangan gunakan lift"}
-        p1 = st.selectbox("Gempa bumi", ["Pilih respons"] + list(pairs.values()), key="g5a")
-        p2 = st.selectbox("Banjir", ["Pilih respons"] + list(pairs.values()), key="g5b")
-        p3 = st.selectbox("Kebakaran", ["Pilih respons"] + list(pairs.values()), key="g5c")
-        if st.button("Cocokkan", key="g5_check"):
-            if [p1,p2,p3] == list(pairs.values()):
-                if award_once("g5_done", 15): st.success("Semua pasangan cocok! +15 poin 🧩")
-                else: st.info("Semua benar, poin sudah dihitung.")
-            else: st.error("Masih ada pasangan yang tertukar. Coba lagi!")
-
-    # Game 6: urutan evakuasi
-    with game_tabs[5]:
-        st.markdown("#### 🔢 Urutkan Langkah Evakuasi")
-        st.write("Pilih urutan yang paling tepat setelah alarm evakuasi berbunyi.")
-        order = st.radio("Urutan tindakan", [
-            "Tetap tenang → ikuti jalur aman → menuju titik kumpul → pendataan",
-            "Ambil semua barang → kembali ke kelas → baru keluar",
-            "Berdesakan di pintu → berpencar → pulang sendiri"
-        ], key="g6_answer")
-        if st.button("Periksa Urutan", key="g6_check"):
-            if order.startswith("Tetap tenang"):
-                if award_once("g6_done", 15): st.success("Urutan aman! +15 poin 🚶")
-                else: st.info("Benar, poin sudah dihitung.")
-            else: st.error("Utamakan ketenangan, jalur evakuasi, titik kumpul, dan pendataan.")
-
-    # Game 7: detektif risiko
-    with game_tabs[6]:
-        st.markdown("#### 🔎 Detektif Risiko Sekolah")
-        st.write("Kamu melihat kabel listrik terkelupas di dekat area yang sering basah. Apa tindakan paling tepat?")
-        detective = st.radio("Pilih tindakan", ["Jangan sentuh, amankan area dari jarak aman, lalu laporkan kepada petugas", "Menyiramnya dengan air", "Memegang kabel untuk memeriksa"] , key="g7_answer")
-        if st.button("Selesaikan Investigasi", key="g7_check"):
-            if detective.startswith("Jangan sentuh"):
-                if award_once("g7_done", 20): st.success("Kasus terselesaikan! Bahaya listrik dikenali. +20 poin 🕵️")
-                else: st.info("Tepat, poin sudah dihitung.")
-            else: st.error("Jangan mendekati atau menyentuh kabel rusak, terutama di area basah. Laporkan kepada petugas.")
-
-    earned = sum(1 for k in ["g1_done","g2_done","g3_done","g4_done","g5_done","g6_done","g7_done"] if st.session_state.get(k))
-    st.progress(earned / 7, text=f"Progres permainan: {earned}/7 game diselesaikan")
-    if earned == 7:
-        st.balloons()
-        st.success("🏆 Luar biasa! Kamu menuntaskan seluruh 7 game. Terus sebarkan budaya siaga bencana!")
-    with st.expander("Catatan keselamatan"):
-        st.write("Permainan ini untuk edukasi dasar, bukan pengganti SOP sekolah, pelatihan resmi, simulasi lapangan, atau arahan petugas. Sesuaikan tindakan dengan kondisi setempat dan informasi resmi.")
-
-# --------------------------- PANDUAN ---------------------------
 with tabs[4]:
-    st.subheader("Panduan penggunaan")
-    st.markdown("""
-    - Gunakan pilihan **Mode tampilan** di sidebar untuk mengganti mode terang/gelap. Warna teks otomatis dibuat kontras: gelap pada latar terang dan putih pada latar gelap.
-    - Pilih provinsi dan kawasan untuk memfilter seluruh ringkasan.
-    - Ringkasan berisi indikator, grafik komposisi, perbandingan komponen, serta daftar skor.
-    - Analisis Risiko berisi diagram distribusi, scatter plot, heatmap, dan profil radar provinsi.
-    - Data Provinsi dapat dilihat dan diunduh dalam format CSV.
-    - Game Simulasi menyediakan tujuh permainan: kuis cepat, benar/salah, pilih aksi, tas siaga, pasangkan respons, urutan evakuasi, dan detektif risiko.
-    - Unggah CSV dengan struktur kolom yang sesuai untuk mengganti data demo.
+    st.subheader(tr("🎮 Tujuh permainan edukasi SPAB", "🎮 Seven SPAB learning games"))
+    st.caption(tr("Pilih permainan, jawab tantangan, dan kumpulkan poin.", "Choose a game, answer the challenge, and collect points."))
+    game_names = [tr(g["name"][0],g["name"][1]) for g in games]
+    selected = st.selectbox(tr("Pilih permainan","Choose a game"), game_names)
+    idx = game_names.index(selected)
+    g = games[idx]
+    if "game_scores" not in st.session_state:
+        st.session_state.game_scores = {}
+    if "game_answers" not in st.session_state:
+        st.session_state.game_answers = {}
+    st.progress((idx+1)/7, text=tr(f"Permainan {idx+1} dari 7", f"Game {idx+1} of 7"))
+    st.markdown(f"### {idx+1}. {selected}")
+    st.info(g["q"][0] if ID else g["q"][1])
+    options = g["opts"][0] if ID else g["opts"][1]
+    choice = st.radio(tr("Pilih jawaban","Choose your answer"), options, key=f"game_choice_{idx}")
+    if st.button(tr("Periksa jawaban","Check answer"), key=f"check_game_{idx}", type="primary"):
+        correct = options.index(choice) == g["ans"]
+        st.session_state.game_answers[idx] = correct
+        st.session_state.game_scores[idx] = 10 if correct else 0
+    if idx in st.session_state.game_answers:
+        if st.session_state.game_answers[idx]:
+            st.success(tr("🎉 Tepat! Kamu mendapat 10 poin.","🎉 Correct! You earned 10 points."))
+        else:
+            st.error(tr("Belum tepat. Pelajari penjelasan berikut.","Not quite. Review the explanation below."))
+        st.write(g["why"][0] if ID else g["why"][1])
+    total = sum(st.session_state.game_scores.values())
+    st.metric(tr("Total poin dari 7 permainan","Total points across 7 games"), f"{total}/70")
+    st.progress(total/70)
+    if st.button(tr("🔄 Ulangi semua permainan","🔄 Reset all games")):
+        st.session_state.game_scores = {}
+        st.session_state.game_answers = {}
+        st.rerun()
+    with st.expander(tr("Catatan keselamatan","Safety note")):
+        st.write(tr("Permainan ini untuk edukasi dasar, bukan pengganti SOP sekolah, latihan evakuasi, pelatihan resmi, atau arahan petugas.",
+                    "These games provide basic education and do not replace school SOPs, evacuation drills, official training, or instructions from authorities."))
 
-    **Catatan data:** dataset bawaan mencakup daftar provinsi untuk demonstrasi. Nilai jumlah sekolah, risiko, cakupan fasilitas, dan skor bersifat sintetis/ilustratif, bukan statistik resmi. Jangan gunakan untuk pemeringkatan atau keputusan kebijakan.
-    """)
-    st.code(", ".join(REQUIRED), language="text")
+with tabs[5]:
+    st.subheader(tr("Panduan dashboard","Dashboard guide"))
+    with st.expander(tr("Cara menggunakan filter","How to use filters"), expanded=True):
+        st.write(tr("Gunakan sidebar untuk memilih provinsi, kawasan, mengunggah CSV, mengganti bahasa, dan mengubah tema terang/gelap.",
+                    "Use the sidebar to select a province or region, upload CSV data, change language, and switch light/dark themes."))
+    with st.expander(tr("Tentang peta risiko","About the risk map")):
+        st.write(tr("Peta memvisualisasikan indikator yang tersedia di CSV. Titik koordinat adalah perkiraan pusat provinsi. Warna bukan penetapan resmi tingkat bahaya.",
+                    "The map visualizes indicators in the CSV. Coordinates are approximate provincial centers. Colors are not official hazard classifications."))
+    with st.expander(tr("Format data CSV","CSV data format")):
+        st.code("provinsi,wilayah,sekolah_terdata,risiko_utama,risiko_tinggi,jalur_evakuasi_pct,titik_kumpul_pct,rambu_pct,simulasi_pct,skor_kesiapsiagaan")
+    st.info(tr("Untuk analisis faktual, gunakan data terverifikasi dari instansi resmi dan cantumkan tahun serta sumber data.",
+                "For factual analysis, use verified official data and cite the data year and source."))
 
-st.caption("Dashboard SPAB Indonesia • Template edukasi dan monitoring dengan data demo.")
+st.markdown("---")
+st.caption(tr("Dashboard SPAB Indonesia • Edukasi dan monitoring kesiapsiagaan sekolah.",
+              "SPAB Indonesia Dashboard • School preparedness education and monitoring."))
