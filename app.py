@@ -4,6 +4,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from pathlib import Path
 from datetime import datetime
+import random
 
 st.set_page_config(
     page_title="SPAB Indonesia | Safe School Dashboard",
@@ -36,49 +37,66 @@ def tr(id_text, en_text, ja_text):
         return en_text
     return ja_text
 
-# ---------- 2. TEMA MERAH & PUTIH (HITAM HANYA UNTUK TEKS MODE TERANG) ----------
+# ---------- 2. TEMA MERAH & PUTIH (SHAPE HITAM -> MERAH TUA, TEKS TERANG DI GELAP, HITAM DI TERANG) ----------
 if dark:
-    # Mode Gelap: Latar Merah Tua Pekat & Tulisan Putih Terang (Tanpa warna hitam)
-    BG = "#1A0406"
-    PANEL = "#2D080C"
-    CARD_ALT = "#3D0C11"
-    TEXT = "#FFFFFF"
-    MUTED = "#FFE4E6"
-    BORDER = "#9F1239"
+    # Mode Gelap: Dominan Merah Tua Pekat & Putih Terang (Zero black shapes/text)
+    BG = "#1A0406"          # Latar utama merah tua sangat pekat
+    PANEL = "#2B070B"       # Panel/sidebar merah tua
+    CARD_ALT = "#3B0A10"    # Kartu/elemen merah tua
+    DARK_RED_SHAPE = "#6B0912"  # Pengganti shape berwarna hitam -> merah tua
+    TEXT = "#FFFFFF"        # Tulisan terang di latar gelap
+    MUTED = "#FFE4E8"
+    BORDER = "#9E111E"
     RED = "#E60012"
-    RED2 = "#B3000E"
+    RED2 = "#9E000D"
     PLOT = "plotly_dark"
 else:
-    # Mode Terang: Dominan Putih & Merah, Hitam hanya untuk teks layar terang
+    # Mode Terang: Dominan Putih & Merah Tua/Terang, Teks Hitam (#111111)
     BG = "#FFFFFF"
-    PANEL = "#FFF8F8"
+    PANEL = "#FFF7F8"
     CARD_ALT = "#FFFFFF"
-    TEXT = "#111111"       # Hitam khusus teks layar terang
-    MUTED = "#4A4A4A"
-    BORDER = "#F3C1C6"
+    DARK_RED_SHAPE = "#7A0B15"  # Pengganti shape berwarna hitam -> merah tua
+    TEXT = "#111111"        # Tulisan hitam pada layar terang
+    MUTED = "#2B2B2B"
+    BORDER = "#E8A8B0"
     RED = "#D90012"
-    RED2 = "#9E000D"
+    RED2 = "#8E000C"
     PLOT = "plotly_white"
 
 st.markdown(f"""
 <style>
 :root {{ color-scheme: {'dark' if dark else 'light'}; }}
-.stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
+
+/* Latar belakang utama & header */
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"],
+[data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {{
   background: {BG} !important;
   color: {TEXT} !important;
   font-family: 'Inter', 'Segoe UI', 'Hiragino Sans', sans-serif;
 }}
-html, body, [class*="css"], p, span, label, li, h1, h2, h3, h4, h5, h6,
-[data-testid="stMarkdownContainer"], [data-testid="stWidgetLabel"],
-[data-testid="stMetricLabel"], [data-testid="stMetricValue"],
-[data-testid="stCaptionContainer"], .stSelectbox, .stRadio, .stCheckbox {{
+
+/* Semua teks di area utama */
+[data-testid="stAppViewContainer"] p,
+[data-testid="stAppViewContainer"] span,
+[data-testid="stAppViewContainer"] label,
+[data-testid="stAppViewContainer"] li,
+[data-testid="stAppViewContainer"] h1,
+[data-testid="stAppViewContainer"] h2,
+[data-testid="stAppViewContainer"] h3,
+[data-testid="stAppViewContainer"] h4,
+[data-testid="stAppViewContainer"] h5,
+[data-testid="stAppViewContainer"] h6,
+[data-testid="stAppViewContainer"] small,
+[data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"],
+[data-testid="stAppViewContainer"] [data-testid="stWidgetLabel"],
+[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] {{
   color: {TEXT} !important;
 }}
 
-/* Sidebar Styling - Teks Terang saat Latar Gelap */
-[data-testid="stSidebar"], [data-testid="stSidebar"] > div {{
+/* Sidebar: Latar Merah Tua, Teks Terang saat Gelap & Hitam saat Terang */
+[data-testid="stSidebar"], [data-testid="stSidebar"] > div, [data-testid="stSidebarContent"] {{
   background: {PANEL} !important;
-  border-right: 2px solid {BORDER} !important;
+  border-right: 3px solid {DARK_RED_SHAPE} !important;
 }}
 [data-testid="stSidebar"] p,
 [data-testid="stSidebar"] span,
@@ -87,28 +105,30 @@ html, body, [class*="css"], p, span, label, li, h1, h2, h3, h4, h5, h6,
 [data-testid="stSidebar"] h1,
 [data-testid="stSidebar"] h2,
 [data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] h4,
 [data-testid="stSidebar"] small,
+[data-testid="stSidebar"] li,
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
 [data-testid="stSidebar"] [data-testid="stWidgetLabel"],
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
 [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] *,
-[data-testid="stSidebar"] [data-baseweb="select"] span,
-[data-testid="stSidebar"] [data-baseweb="select"] div {{
+[data-testid="stSidebar"] [data-baseweb="select"] * {{
   color: {TEXT} !important;
 }}
 [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {{
   background: {CARD_ALT} !important;
-  border: 1px dashed {BORDER} !important;
+  border: 2px dashed {DARK_RED_SHAPE} !important;
+  border-radius: 12px !important;
 }}
 [data-testid="stSidebar"] svg {{
   fill: {TEXT} !important;
   color: {TEXT} !important;
 }}
 
-/* Dropdown Popup Menu */
-ul[data-baseweb="menu"], div[data-baseweb="popover"] > div {{
+/* Dropdown & Popover */
+ul[data-baseweb="menu"], div[data-baseweb="popover"], div[data-baseweb="popover"] > div {{
   background: {CARD_ALT} !important;
-  border: 1px solid {BORDER} !important;
+  border: 1.5px solid {DARK_RED_SHAPE} !important;
 }}
 ul[data-baseweb="menu"] li, ul[data-baseweb="menu"] div, ul[data-baseweb="menu"] span {{
   color: {TEXT} !important;
@@ -119,81 +139,111 @@ ul[data-baseweb="menu"] li:hover {{
   color: #FFFFFF !important;
 }}
 
+/* Metric Cards (shape merah tua, bukan hitam) */
 [data-testid="stMetric"] {{
   background: {CARD_ALT} !important;
-  border: 1px solid {BORDER} !important;
-  border-top: 4px solid {RED} !important;
+  border: 1.5px solid {BORDER} !important;
+  border-top: 5px solid {DARK_RED_SHAPE} !important;
   padding: 18px !important;
   border-radius: 14px !important;
-  box-shadow: 0 6px 18px rgba(217, 0, 18, 0.08);
+  box-shadow: 0 6px 18px rgba(122, 11, 21, 0.14);
 }}
-[data-testid="stMetricLabel"] {{
-  color: {MUTED} !important;
-  font-weight: 600 !important;
-  font-size: 0.9rem !important;
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {{
+  color: {TEXT} !important;
+  font-weight: 700 !important;
 }}
-[data-testid="stMetricValue"] {{
-  color: {RED} !important;
-  font-weight: 800 !important;
-  font-size: 1.8rem !important;
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] * {{
+  color: {RED if not dark else "#FF5A67"} !important;
+  font-weight: 900 !important;
 }}
+
+/* Input & Selectbox */
 div[data-baseweb="select"] > div, .stTextInput input, .stNumberInput input,
-.stTextArea textarea {{
+.stTextArea textarea, [data-baseweb="base-input"] {{
   background: {CARD_ALT} !important;
   color: {TEXT} !important;
-  border: 1px solid {BORDER} !important;
+  border: 1.5px solid {DARK_RED_SHAPE} !important;
   border-radius: 10px !important;
 }}
+
+/* Tombol */
 .stButton > button, .stDownloadButton > button {{
-  background: linear-gradient(135deg, {RED}, {RED2}) !important;
+  background: linear-gradient(135deg, {RED}, {DARK_RED_SHAPE}) !important;
   color: #FFFFFF !important;
-  border: 0 !important;
+  border: 1px solid #FFFFFF !important;
   border-radius: 10px !important;
   font-weight: 700 !important;
-  padding: 0.5rem 1rem !important;
-  box-shadow: 0 4px 12px rgba(217, 0, 18, 0.22);
-  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(122, 11, 21, 0.25);
 }}
 .stButton > button *, .stDownloadButton > button * {{
   color: #FFFFFF !important;
 }}
-.stButton > button:hover, .stDownloadButton > button:hover {{
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(217, 0, 18, 0.35);
-}}
+
+/* Expander & Dataframe */
 [data-testid="stExpander"] {{
   background: {CARD_ALT} !important;
-  border: 1px solid {BORDER} !important;
+  border: 1.5px solid {DARK_RED_SHAPE} !important;
   border-radius: 12px !important;
 }}
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary * {{
+  color: {TEXT} !important;
+}}
+[data-testid="stDataFrame"], [data-testid="stTable"] {{
+  background: {CARD_ALT} !important;
+  border: 1.5px solid {DARK_RED_SHAPE} !important;
+  border-radius: 12px !important;
+}}
+
+/* Hero Banner */
 .hero {{
-  background: linear-gradient(120deg, {RED2} 0%, {RED} 65%, #FF4D5A 100%);
+  background: linear-gradient(120deg, {DARK_RED_SHAPE} 0%, {RED} 62%, #FF4D5A 100%);
   color: #FFFFFF !important;
   padding: 28px 34px;
   border-radius: 18px;
   border: 2px solid #FFFFFF;
-  box-shadow: 0 10px 28px rgba(217, 0, 18, 0.22);
+  box-shadow: 0 10px 26px rgba(122, 11, 21, 0.28);
   margin-bottom: 20px;
 }}
 .hero * {{ color: #FFFFFF !important; }}
 .badge-white {{
   display: inline-block;
   background: #FFFFFF;
-  color: {RED} !important;
+  color: {DARK_RED_SHAPE} !important;
   padding: 4px 12px;
   border-radius: 99px;
   font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
 }}
+
+/* Shape Arena Game (Merah Tua & Putih, Tanpa Hitam) */
+.arena-box {{
+  background: {CARD_ALT};
+  border: 2px solid {DARK_RED_SHAPE};
+  border-radius: 16px;
+  padding: 18px;
+  margin: 12px 0;
+  box-shadow: 0 6px 16px rgba(122, 11, 21, 0.12);
+}}
+.arena-box * {{
+  color: {TEXT} !important;
+}}
+
+/* Tabs */
 div[data-testid="stTabs"] button {{
   color: {TEXT} !important;
-  font-weight: 600 !important;
+  font-weight: 700 !important;
+}}
+div[data-testid="stTabs"] button * {{
+  color: {TEXT} !important;
 }}
 div[data-testid="stTabs"] button[aria-selected="true"] {{
-  color: {RED} !important;
-  border-bottom: 3px solid {RED} !important;
-  font-weight: 800 !important;
+  color: {RED if not dark else "#FF6B76"} !important;
+  border-bottom: 3px solid {DARK_RED_SHAPE} !important;
+  font-weight: 900 !important;
+}}
+div[data-testid="stTabs"] button[aria-selected="true"] * {{
+  color: {RED if not dark else "#FF6B76"} !important;
 }}
 </style>
 """, unsafe_allow_html=True)
@@ -252,7 +302,7 @@ def load_demo():
 
 demo = load_demo()
 
-# ---------- 4. SIDEBAR FILTER & BOOKMARKS ----------
+# ---------- 4. SIDEBAR FILTER ----------
 st.sidebar.title(tr("⚙️ Filter & Kontrol", "⚙️ Filters & Controls", "⚙️ フィルターと設定"))
 
 if "saved_views" not in st.session_state:
@@ -319,16 +369,16 @@ st.markdown(f"""
 <div class="hero">
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
     <span class="badge-white">🇮🇩 INDONESIA • SAFE SCHOOL SYSTEM • 学校防災</span>
-    <span style="font-size:12px; font-weight:700; opacity:0.95;">SPAB NATIONAL MONITORING</span>
+    <span style="font-size:12px; font-weight:800;">SPAB NATIONAL MONITORING</span>
   </div>
-  <h1 style="margin:12px 0 6px; font-size:36px; font-weight:900; letter-spacing:-0.5px;">🏫 SPAB INDONESIA</h1>
+  <h1 style="margin:12px 0 6px; font-size:36px; font-weight:900;">🏫 SPAB INDONESIA</h1>
   <div style="font-size:18px; font-weight:700;">
     {tr("Satuan Pendidikan Aman Bencana", "Safe School Disaster Preparedness", "災害に強い学校づくり (SPAB)")}
   </div>
-  <div style="margin-top:8px; font-size:14px; opacity:0.95;">
-    {tr("Platform terpadu pemantauan risiko bencana, peta satelit interaktif, kesiapsiagaan fasilitas sekolah, dan simulasi edukasi.",
-        "Integrated platform for disaster risk monitoring, interactive satellite mapping, school safety readiness, and educational simulation.",
-        "災害リスク監視、インタラクティブ衛星マップ、学校防災設備の整備状況、防災教育シミュレーションの統合プラットフォーム。")}
+  <div style="margin-top:8px; font-size:14px;">
+    {tr("Pemantauan risiko bencana, peta satelit & Google Maps style, analitik lanjutan, dan 15 game edukasi SPAB.",
+        "Disaster risk monitoring, satellite & Google Maps style maps, advanced analytics, and 15 SPAB educational games.",
+        "災害リスク監視、衛星・Googleマップ風地図、高度分析、15種類のSPAB防災ゲーム。")}
   </div>
 </div>
 """, unsafe_allow_html=True)
@@ -338,7 +388,7 @@ tabs = st.tabs([
     tr("🛰️ Peta Satelit & Maps", "🛰️ Satellite & Maps", "🛰️ 衛星・地図マップ"),
     tr("📈 Analisis", "📈 Analytics", "📈 分析"),
     tr("🏫 Data Provinsi", "🏫 Province Data", "🏫 州別データ"),
-    tr("🎮 Game Petualangan", "🎮 Adventure Games", "🎮 防災ゲーム"),
+    tr("🎮 15 Game SPAB", "🎮 15 SPAB Games", "🎮 15種類の防災ゲーム"),
     tr("🧠 Analitik Lanjutan", "🧠 Advanced Analytics", "🧠 高度分析・予測"),
     tr("🧰 Workspace & Admin", "🧰 Workspace & Admin", "🧰 管理・ワークスペース"),
     tr("📘 Panduan", "📘 Guide", "📘 ガイド")
@@ -394,7 +444,7 @@ with tabs[0]:
             y="provinsi",
             orientation="h",
             color="skor_kesiapsiagaan",
-            color_continuous_scale=[[0, "#FFCDD2"], [0.5, "#E53935"], [1, RED2]],
+            color_continuous_scale=[[0, "#FFCDD2"], [0.5, "#E53935"], [1, DARK_RED_SHAPE]],
             title=tr("Peringkat Skor Kesiapsiagaan (Top 15)", "Preparedness Score Ranking (Top 15)", "防災準備スコアランキング (上位15州)")
         )
         fig_bar.update_coloraxes(showscale=False)
@@ -407,12 +457,12 @@ with tabs[0]:
             names="risiko_utama",
             values="jumlah",
             hole=0.58,
-            color_discrete_sequence=[RED, "#FF5252", "#FF8A80", "#B71C1C", "#D32F2F", "#FFCDD2"],
+            color_discrete_sequence=[RED, "#FF5252", "#FF8A80", DARK_RED_SHAPE, "#D32F2F", "#FFCDD2"],
             title=tr("Komposisi Risiko Utama", "Main Hazard Composition", "主要災害リスクの構成")
         )
         st.plotly_chart(make_plot(fig_pie, 460), use_container_width=True)
 
-# ---------- TAB 1: PETA SATELIT & ALA GOOGLE MAPS (MENGGUNAKAN go.Scattermap) ----------
+# ---------- TAB 1: PETA SATELIT & ALA GOOGLE MAPS (go.Scattermap) ----------
 with tabs[1]:
     st.subheader(tr("🛰️ Peta Geospasial Interaktif (Satelit & Google Maps Style)", "🛰️ Interactive Geospatial Map (Satellite & Google Maps Style)", "🛰️ インタラクティブ地理空間マップ（衛星・Googleマップ風）"))
 
@@ -422,7 +472,7 @@ with tabs[1]:
             tr("Mode Tampilan Peta", "Map View Mode", "地図表示モード"),
             [
                 tr("🗺️ Tampilan Google Maps (Jalan & Label)", "🗺️ Google Maps Style (Streets & Labels)", "🗺️ Googleマップ風（道路・地名）"),
-                tr("🛰️ Tampilan Satelit (Citra Bumi)", "🛰️ Satellite View (Earth Imagery)", "🗺️ 衛星写真モード（航空画像）"),
+                tr("🛰️ Tampilan Satelit (Citra Bumi)", "🛰️ Satellite View (Earth Imagery)", "🛰️ 衛星写真モード（航空画像）"),
                 tr("🌐 Peta Standar (OpenStreetMap)", "🌐 Standard Map (OpenStreetMap)", "🌐 標準マップ (OpenStreetMap)")
             ],
             horizontal=False
@@ -448,6 +498,7 @@ with tabs[1]:
         effective_zoom = 7 if len(mapdf) == 1 else zoom_level
 
         fig_map = go.Figure()
+        is_sat = ("Satelit" in map_mode or "Satellite" in map_mode or "衛星" in map_mode)
 
         for kat, color_hex, sz_mult in [
             (tr("Prioritas Tinggi (Merah)", "High Priority (Red)", "高優先度 (赤)"), RED, 1.15),
@@ -464,7 +515,7 @@ with tabs[1]:
                     textposition="top center",
                     textfont=dict(
                         size=11,
-                        color="#FFFFFF" if ("Satelit" in map_mode or "Satellite" in map_mode or "衛星" in map_mode or dark) else "#111111"
+                        color="#FFFFFF" if (is_sat or dark) else "#111111"
                     ),
                     marker=dict(
                         size=(sub["sekolah_terdata"] / max(1, sub["sekolah_terdata"].max()) * 24 + 10) * sz_mult,
@@ -482,8 +533,7 @@ with tabs[1]:
                     )
                 ))
 
-        # Konfigurasi MapLibre (go.Scattermap) untuk Tampilan Google Maps & Satelit Esri
-        if "Satelit" in map_mode or "Satellite" in map_mode or "衛星" in map_mode:
+        if is_sat:
             map_cfg = dict(
                 style="white-bg",
                 layers=[
@@ -526,19 +576,13 @@ with tabs[1]:
             paper_bgcolor=CARD_ALT,
             legend=dict(
                 yanchor="top", y=0.98, xanchor="left", x=0.01,
-                bgcolor="rgba(255,255,255,0.9)" if not dark else "rgba(45,8,12,0.92)",
+                bgcolor="rgba(255,255,255,0.92)" if not dark else "rgba(59,10,16,0.94)",
                 font=dict(color="#111111" if not dark else "#FFFFFF")
             )
         )
         st.plotly_chart(fig_map, use_container_width=True)
     else:
         st.info(tr("Belum ada nama provinsi yang cocok dengan koordinat peta.", "No province names matched the map coordinates.", "地図座標に一致する州名がありません。"))
-
-    st.info(tr(
-        "💡 Tips Navigasi Peta: Gunakan scroll mouse untuk zoom in/out, klik dan tahan untuk menggeser lokasi, atau klik legenda di pojok kiri atas peta untuk menyaring kategori.",
-        "💡 Map Navigation Tips: Use mouse scroll to zoom in/out, click and drag to pan, or click the legend in the top-left corner to toggle categories.",
-        "💡 地図操作のヒント：マウスホイールで拡大・縮小、ドラッグで移動、左上の凡例クリックで表示切替が可能です。"
-    ))
 
 # ---------- TAB 2: ANALISIS ----------
 with tabs[2]:
@@ -574,7 +618,7 @@ with tabs[2]:
             size="sekolah_terdata",
             color="wilayah",
             hover_name="provinsi",
-            color_discrete_sequence=[RED, "#FF5252", "#B71C1C", "#FF8A80", "#E57373", "#D32F2F"],
+            color_discrete_sequence=[RED, "#FF5252", DARK_RED_SHAPE, "#FF8A80", "#E57373", "#D32F2F"],
             title=tr("Hubungan Simulasi Rutin vs Skor Kesiapsiagaan", "Regular Drills vs Preparedness Score", "避難訓練実施率と防災スコアの相関")
         )), use_container_width=True)
     st.dataframe(components, use_container_width=True, hide_index=True)
@@ -598,112 +642,333 @@ with tabs[3]:
         "text/csv"
     )
 
-# ---------- TAB 4: GAME PETUALANGAN (SD / SMP / SMA + BAHASA JEPANG) ----------
+# ---------- TAB 4: 15 GAME SERU (5 GAME PER TINGKATAN: SD, SMP, SMA) ----------
 with tabs[4]:
-    st.subheader(tr("🎮 Petualangan Siaga SPAB (SD • SMP • SMA)", "🎮 SPAB Safety Adventures (Elementary • Junior • High School)", "🎮 SPAB防災アドベンチャー（小学生・中学生・高校生）"))
-    level = st.radio(
-        tr("Pilih Jenjang Pemain", "Select Player Level", "学年レベルを選択"),
+    st.subheader(tr(
+        "🎮 Pusat 15 Game Aksi & Strategi SPAB (5 Game per Tingkatan)",
+        "🎮 15 SPAB Action & Strategy Games (5 Games per Level)",
+        "🎮 SPABアクション＆戦略ゲーム15選（各学年5種類）"
+    ))
+    st.write(tr(
+        "Mainkan game bertema kejar bahaya/zombi, pembersihan jalur blok (block blast), kejar langkah, dan komando darurat yang terhubung langsung dengan materi kesiapsiagaan sekolah.",
+        "Play hazard/zombie chase, block-clearing path games, step-dash challenges, and emergency command games linked directly to school safety materials.",
+        "学校防災の学習内容と連動した、危険・ゾンビ追跡、ブロック消去経路、ダッシュ、緊急指揮ゲームに挑戦しましょう。"
+    ))
+
+    tingkatan = st.radio(
+        tr("Pilih Tingkatan Sekolah", "Select School Level", "学年を選択"),
         [
-            tr("SD — Petualangan Siaga Cilik", "Elementary — Little Safety Adventure", "小学生 — ちびっこ防災アドベンチャー"),
-            tr("SMP — Misi Evakuasi Sekolah", "Junior High — School Evacuation Mission", "中学生 — 学校避難ミッション"),
-            tr("SMA — Komandan Tim Siaga", "High School — Safety Team Commander", "高校生 — 防災チーム司令官")
+            tr("🧒 SD (5 Game Seru)", "🧒 Elementary (5 Fun Games)", "🧒 小学生（5ゲーム）"),
+            tr("🕵️ SMP (5 Game Seru)", "🕵️ Junior High (5 Fun Games)", "🕵️ 中学生（5ゲーム）"),
+            tr("🧭 SMA (5 Game Seru)", "🧭 High School (5 Fun Games)", "🧭 高校生（5ゲーム）")
         ],
         horizontal=True
     )
-    st.markdown("---")
 
-    if level.startswith("SD") or level.startswith("Elementary") or level.startswith("小学生"):
-        st.markdown(f"### 🧒 {tr('Level SD: Petualangan Siaga Cilik', 'Elementary Level: Little Safety Adventure', '小学生レベル：ちびっこ防災アドベンチャー')}")
-        st.write(tr("Pilih 4 barang paling penting untuk dimasukkan ke dalam Tas Siaga Bencana!", "Select the 4 most important items to pack into your Emergency Bag!", "非常用持ち出し袋に入れる最も重要な4つのアイテムを選んでください！"))
+    # ================= 5 GAME SD =================
+    if tingkatan.startswith("🧒 SD") or tingkatan.startswith("🧒 Elementary") or tingkatan.startswith("🧒 小学生"):
+        game_sd = st.selectbox(
+            tr("Pilih Game SD (1 dari 5)", "Choose Elementary Game (1 of 5)", "小学生ゲームを選択（全5種）"),
+            [
+                tr("1. 🧟 Kejaran Tsunami & Reruntuhan (Escape Dash)", "1. 🧟 Tsunami & Debris Chase (Escape Dash)", "1. 🧟 津波・がれき追跡ダッシュ"),
+                tr("2. 🧱 Block Blast Jalur Evakuasi Aman", "2. 🧱 Evacuation Path Block Blast", "2. 🧱 避難経路ブロックブラスト"),
+                tr("3. 🎒 Sprint Tas Siaga Sebelum Sirine", "3. 🎒 Emergency Bag Sprint Before Siren", "3. 🎒 サイレン前の防災バッグ競争"),
+                tr("4. 🪑 Refleks Lindungi Kepala (Drop-Cover-Hold)", "4. 🪑 Protect Head Reflex (Drop-Cover-Hold)", "4. 🪑 頭を守る反射アクション"),
+                tr("5. 🟢 Labirin Rambu Hijau Menuju Titik Kumpul", "5. 🟢 Green Sign Maze to Assembly Point", "5. 🟢 避難場所への緑色標識迷路")
+            ]
+        )
+        st.markdown('<div class="arena-box">', unsafe_allow_html=True)
 
-        essential = {
-            tr("Air minum", "Drinking water", "飲料水"): "💧",
-            tr("Senter", "Flashlight", "懐中電灯"): "🔦",
-            tr("Kotak P3K", "First aid kit", "救急箱"): "🩹",
-            tr("Peluit", "Whistle", "ホイッスル"): "📣"
-        }
-        distractors = {
-            tr("Boneka besar", "Large doll", "大きなぬいぐるみ"): "🧸",
-            tr("Konsol game", "Game console", "ゲーム機"): "🎮",
-            tr("Vas kaca", "Glass vase", "ガラスの花瓶"): "🏺",
-            tr("Sepatu roda", "Roller skates", "ローラースケート"): "🛼"
-        }
-        if "sd_bag" not in st.session_state:
-            st.session_state.sd_bag = []
+        if game_sd.startswith("1."):
+            if "sd1_pos" not in st.session_state: st.session_state.sd1_pos = 1
+            if "sd1_zom" not in st.session_state: st.session_state.sd1_zom = 0
+            st.markdown(f"#### {game_sd}")
+            st.write(tr("Materi: Saat gempa/tsunami, bergerak cepat ke dataran tinggi/titik kumpul dan jangan berhenti mengambil mainan!", "Lesson: Move quickly to high ground/assembly point and never stop for toys!", "学習：地震・津波時はおもちゃに構わず高台・避難場所へ素早く移動しよう！"))
+            c1, c2 = st.columns(2)
+            c1.metric(tr("Posisi Kamu", "Your Position", "あなたの位置"), f"{st.session_state.sd1_pos}/10")
+            c2.metric(tr("Jarak Gelombang/Bahaya", "Hazard Distance", "危険の接近度"), f"{st.session_state.sd1_zom}/10")
+            b1, b2, b3 = st.columns(3)
+            if b1.button(tr("🏃 Lari Ke Arah Aman (+2)", "🏃 Sprint to Safety (+2)", "🏃 安全地帯へダッシュ (+2)")):
+                st.session_state.sd1_pos = min(10, st.session_state.sd1_pos + 2)
+                st.session_state.sd1_zom = min(10, st.session_state.sd1_zom + random.choice([1, 2]))
+            if b2.button(tr("🧸 Berhenti Ambil Mainan (-Bahaya)", "🧸 Stop for Toy (-Risky)", "🧸 おもちゃを拾う（危険）")):
+                st.session_state.sd1_zom = min(10, st.session_state.sd1_zom + 3)
+            if b3.button(tr("🔄 Ulangi Game", "🔄 Restart", "🔄 リセット")):
+                st.session_state.sd1_pos, st.session_state.sd1_zom = 1, 0
+            if st.session_state.sd1_pos >= 10 and st.session_state.sd1_zom < 10:
+                st.success(tr("🏆 Selamat! Kamu sampai di titik kumpul aman sebelum bahaya menyusul!", "🏆 Safe! You reached the assembly point ahead of the hazard!", "🏆 避難成功！危険が迫る前に安全な避難場所へ到着しました！"))
+            elif st.session_state.sd1_zom >= st.session_state.sd1_pos:
+                st.error(tr("⚠️ Bahaya terlalu dekat! Jangan berhenti mengambil barang saat evakuasi.", "⚠️ Hazard caught up! Don't stop for items during evacuation.", "⚠️ 危険が迫りました！避難中は荷物に構わず進みましょう。"))
 
-        cols = st.columns(4)
-        all_items = {**essential, **distractors}
-        for i, (item, emoji) in enumerate(all_items.items()):
-            with cols[i % 4]:
-                if st.button(f"{emoji} {item}", key=f"sd_{i}", use_container_width=True):
-                    if item not in st.session_state.sd_bag:
-                        st.session_state.sd_bag.append(item)
-
-        c_bag1, c_bag2 = st.columns([3, 1])
-        with c_bag1:
-            st.write(tr("Isi Tas Siaga:", "Bag Contents:", "バッグの中身："), ", ".join(st.session_state.sd_bag) if st.session_state.sd_bag else "—")
-        with c_bag2:
-            if st.button(tr("Kosongkan Tas", "Clear Bag", "バッグを空にする")):
-                st.session_state.sd_bag = []
+        elif game_sd.startswith("2."):
+            if "sd2_grid" not in st.session_state:
+                st.session_state.sd2_grid = [
+                    ["🧱", "🧱", "🧱"],
+                    ["🧱", "🟢", "🧱"],
+                    ["🧒", "🧱", "🏁"]
+                ]
+            st.markdown(f"#### {game_sd}")
+            st.write(tr("Materi: Singkirkan blok reruntuhan/penghalang (🧱) agar jalur evakuasi menuju titik kumpul (🏁) terbuka!", "Lesson: Blast away rubble blocks (🧱) to open the evacuation path to the assembly point (🏁)!", "学習：がれきブロック（🧱）を壊して避難場所（🏁）への経路を開通させよう！"))
+            for r in range(3):
+                cols = st.columns(3)
+                for c in range(3):
+                    cell = st.session_state.sd2_grid[r][c]
+                    if cols[c].button(f"{cell} ({r+1},{c+1})", key=f"sd2_{r}_{c}", use_container_width=True):
+                        if cell == "🧱":
+                            st.session_state.sd2_grid[r][c] = "⬜"
+                            st.rerun()
+            left_blocks = sum(row.count("🧱") for row in st.session_state.sd2_grid)
+            st.progress((9 - left_blocks) / 9)
+            if left_blocks <= 3:
+                st.success(tr("🎉 Jalur evakuasi bersih! Siswa bisa melintas dengan aman!", "🎉 Evacuation path cleared! Students can pass safely!", "🎉 避難経路がきれいになりました！安全に避難できます！"))
+            if st.button(tr("🔄 Acak Blok Baru", "🔄 Reset Blocks", "🔄 ブロックを戻す")):
+                st.session_state.sd2_grid = [["🧱", "🧱", "🧱"], ["🧱", "🟢", "🧱"], ["🧒", "🧱", "🏁"]]
                 st.rerun()
 
-        if st.button(tr("Periksa Kelengkapan Tas", "Check Emergency Bag", "バッグの中身を確認する")):
-            score = sum(x in essential for x in st.session_state.sd_bag) * 25 - sum(x in distractors for x in st.session_state.sd_bag) * 15
-            score = max(0, min(100, score))
-            st.metric(tr("Skor Kesiapan", "Readiness Score", "準備スコア"), f"{score}/100")
-            if score == 100 and len(st.session_state.sd_bag) == 4:
-                st.success(tr("🏅 Hebat! Semua barang darurat utama sudah siap.", "🏅 Awesome! All essential emergency supplies are ready.", "🏅 素晴らしい！すべての重要な防災グッズが揃いました。"))
-            else:
-                st.warning(tr("Pastikan hanya membawa air minum, senter, kotak P3K, dan peluit.", "Make sure to pack only water, flashlight, first aid kit, and whistle.", "飲料水、懐中電灯、救急箱、ホイッスルだけを入れるようにしましょう。"))
+        elif game_sd.startswith("3."):
+            st.markdown(f"#### {game_sd}")
+            st.write(tr("Materi: Pilih perlengkapan darurat yang benar untuk Tas Siaga Bencana.", "Lesson: Pick the right emergency gear for your Disaster Preparedness Bag.", "学習：防災バッグに入れる正しい非常用グッズを選びましょう。"))
+            picks = st.multiselect(
+                tr("Pilih maksimal 3 item:", "Pick up to 3 items:", "最大3つ選択："),
+                [tr("Senter & Baterai", "Flashlight & Battery", "懐中電灯と電池"), tr("Air Minum", "Drinking Water", "飲料水"), tr("Peluit Darurat", "Emergency Whistle", "非常用ホイッスル"), tr("Pakaian Pesta", "Party Costume", "パーティー衣装")]
+            )
+            if st.button(tr("🚀 Berlari ke Titik Kumpul", "🚀 Dash to Assembly", "🚀 避難場所へダッシュ")):
+                if tr("Pakaian Pesta", "Party Costume", "パーティー衣装") in picks:
+                    st.error(tr("Pakaian pesta tidak dibutuhkan saat darurat!", "Party costume is not needed in an emergency!", "緊急時にパーティー衣装は不要です！"))
+                elif len(picks) >= 2:
+                    st.success(tr("🏅 Tas siap! Kamu berlari aman ke titik kumpul.", "🏅 Bag ready! You dashed safely to the assembly point.", "🏅 準備完了！安全に避難場所へダッシュできました。"))
+                else:
+                    st.warning(tr("Pilih minimal 2 perlengkapan penting!", "Select at least 2 essential items!", "重要なアイテムを2つ以上選んでください！"))
 
-    elif level.startswith("SMP") or level.startswith("Junior") or level.startswith("中学生"):
-        st.markdown(f"### 🕵️ {tr('Level SMP: Detektif Risiko Sekolah', 'Junior High Level: School Risk Detective', '中学生レベル：学校リスク探偵')}")
-        st.write(tr("Temukan seluruh titik bahaya di lingkungan sekolah sebelum simulasi gempa dimulai.", "Find all hazard spots in the school environment before the earthquake drill starts.", "地震訓練が始まる前に、学校内のすべての危険箇所を見つけてください。"))
+        elif game_sd.startswith("4."):
+            st.markdown(f"#### {game_sd}")
+            st.write(tr("Materi: Saat gempa mengguncang, lindungi kepala & leher dan berlindung di bawah meja kuat.", "Lesson: When an earthquake shakes, protect head & neck and take cover under a sturdy desk.", "学習：地震が揺れたら頭と首を守り、丈夫な机の下に隠れましょう。"))
+            choice = st.radio(tr("Guncangan gempa dimulai! Tindakanmu:", "Earthquake shaking starts! Your move:", "地震の揺れが始まりました！どうする？"), [
+                tr("Merunduk, lindungi kepala, dan pegangan kaki meja (Drop-Cover-Hold)", "Drop, cover head/neck, and hold on under a sturdy desk", "机の下に隠れて頭と首を守り、脚をしっかり持つ"),
+                tr("Berdiri di bawah lampu gantung kelas", "Stand under hanging classroom lights", "教室の吊り照明の下に立つ")
+            ])
+            if st.button(tr("⚡ Uji Refleks Gempa", "⚡ Test Quake Reflex", "⚡ 地震反射テスト")):
+                if choice.startswith("Merunduk") or choice.startswith("Drop") or choice.startswith("机の下"):
+                    st.success(tr("🛡️ Refleks tepat! Aman dari benda jatuh!", "🛡️ Great reflex! Safe from falling objects!", "🛡️ ナイス反射！落下物から身を守れました！"))
+                else:
+                    st.error(tr("⚠️ Berbahaya! Lampu/benda gantung bisa jatuh saat gempa.", "⚠️ Dangerous! Hanging objects can fall during a quake.", "⚠️ 危険です！地震中は照明などの落下物に注意しましょう。"))
 
-        hazards = [
-            tr("Lemari buku tinggi tidak dipaku ke dinding", "Tall bookshelf not bolted to the wall", "壁に固定されていない高い本棚"),
-            tr("Kabel listrik terkelupas dekat genangan air", "Frayed electrical wire near water", "水たまりの近くのむき出しの電気コード"),
-            tr("Pintu darurat terhalang tumpukan kardus", "Emergency exit blocked by cardboard boxes", "段ボール箱で塞がれた非常口"),
-            tr("Botol cairan kimia lab tanpa label", "Unlabeled chemical bottles in the lab", "ラベルのない実験室の薬品ボトル")
-        ]
-        found_list = st.multiselect(tr("Tandai Bahaya yang Ditemukan:", "Flag Discovered Hazards:", "発見した危険箇所を選択："), hazards)
-        st.progress(len(found_list) / len(hazards))
-        if len(found_list) == len(hazards):
-            st.success(tr("🏅 Semua 4 titik bahaya teridentifikasi! Sekolah kini lebih aman.", "🏅 All 4 hazard spots identified! The school is now safer.", "🏅 4つの危険箇所すべてを特定しました！学校がより安全になりました。"))
+        else:
+            if "sd5_step" not in st.session_state: st.session_state.sd5_step = 0
+            st.markdown(f"#### {game_sd}")
+            st.write(tr("Materi: Ikuti rambu evakuasi berwarna hijau menuju titik kumpul lapangan.", "Lesson: Follow green evacuation signs to the field assembly point.", "学習：校庭の避難場所へ続く緑色の避難標識に従いましょう。"))
+            steps = [
+                tr("Kelas Aman", "Safe Classroom", "安全な教室"),
+                tr("Rambu Hijau Koridor", "Green Corridor Sign", "廊下の緑色標識"),
+                tr("Tangga Darurat (Bukan Lift)", "Emergency Stairs (No Elevator)", "非常階段（エレベーター禁止）"),
+                tr("Lapangan Titik Kumpul", "Field Assembly Point", "校庭の避難場所")
+            ]
+            st.progress((st.session_state.sd5_step + 1) / len(steps))
+            st.info(f"📍 {steps[st.session_state.sd5_step]}")
+            c1, c2 = st.columns(2)
+            if c1.button(tr("➡️ Langkah Berikutnya", "➡️ Next Step", "➡️ 次のステップ")):
+                st.session_state.sd5_step = min(len(steps) - 1, st.session_state.sd5_step + 1)
+                st.rerun()
+            if c2.button(tr("🔄 Mulai Lagi", "🔄 Start Over", "🔄 やり直す")):
+                st.session_state.sd5_step = 0
+                st.rerun()
+            if st.session_state.sd5_step == len(steps) - 1:
+                st.success(tr("🏅 Tiba di titik kumpul dengan selamat!", "🏅 Arrived safely at the assembly point!", "🏅 安全に避難場所へ到着しました！"))
 
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    # ================= 5 GAME SMP =================
+    elif tingkatan.startswith("🕵️ SMP") or tingkatan.startswith("🕵️ Junior") or tingkatan.startswith("🕵️ 中学生"):
+        game_smp = st.selectbox(
+            tr("Pilih Game SMP (1 dari 5)", "Choose Junior High Game (1 of 5)", "中学生ゲームを選択（全5種）"),
+            [
+                tr("1. 🧟 Kabur dari Asap & Api Koridor (Hazard Chase)", "1. 🧟 Escape Corridor Smoke & Fire (Hazard Chase)", "1. 🧟 廊下の煙・火災から脱出"),
+                tr("2. 🧱 Block Blast Bersihkan Reruntuhan Jalur", "2. 🧱 Block Blast Clear Debris Path", "2. 🧱 がれき経路ブロックブラスト"),
+                tr("3. 🧯 Aksi Cepat Pemadaman APAR", "3. 🧯 Fast Fire Extinguisher Action", "3. 🧯 消火器クイックアクション"),
+                tr("4. 🔍 Pemburu Bahaya Lab & Perpustakaan", "4. 🔍 Lab & Library Hazard Hunter", "4. 🔍 理科室・図書室の危険ハンター"),
+                tr("5. 🩹 Pos P3K Darurat Siswa", "5. 🩹 Student First Aid Triage", "5. 🩹 応急処置（ファーストエイド）挑戦")
+            ]
+        )
+        st.markdown('<div class="arena-box">', unsafe_allow_html=True)
+
+        if game_smp.startswith("1."):
+            if "smp1_dist" not in st.session_state: st.session_state.smp1_dist = 100
+            st.markdown(f"#### {game_smp}")
+            st.write(tr("Materi: Menjauhlah dari asap tebal (merunduk agar tidak menghirup asap) dan keluar ke area terbuka.", "Lesson: Stay low beneath thick smoke and exit to an open area.", "学習：煙を吸い込まないよう低い姿勢で煙から離れ、屋外へ避難しましょう。"))
+            st.metric(tr("Jarak ke Pintu Keluar Aman", "Distance to Safe Exit", "安全な出口までの距離"), f"{st.session_state.smp1_dist} m")
+            col1, col2, col3 = st.columns(3)
+            if col1.button(tr("🙇 Merunduk & Maju (-35m)", "🙇 Crouch & Advance (-35m)", "🙇 姿勢を低くして進む (-35m)")):
+                st.session_state.smp1_dist = max(0, st.session_state.smp1_dist - 35)
+            if col2.button(tr("🧍 Berdiri Tegak di Asap (+20m Bahaya)", "🧍 Stand Tall in Smoke (+20m Risk)", "🧍 煙の中で立ち上がる（危険+20m）")):
+                st.session_state.smp1_dist = min(120, st.session_state.smp1_dist + 20)
+            if col3.button(tr("🔄 Reset", "🔄 Reset", "🔄 リセット")):
+                st.session_state.smp1_dist = 100
+            if st.session_state.smp1_dist == 0:
+                st.success(tr("🏆 Berhasil keluar dari area berasap dengan aman!", "🏆 Escaped the smoky area safely!", "🏆 煙のエリアから安全に脱出しました！"))
+
+        elif game_smp.startswith("2."):
+            if "smp2_blocks" not in st.session_state:
+                st.session_state.smp2_blocks = [True, True, True, True, True, True]
+            st.markdown(f"#### {game_smp}")
+            st.write(tr("Materi: Hancurkan blok penghalang pintu darurat agar evakuasi siswa tidak macet.", "Lesson: Blast emergency exit blocks so student evacuation flows smoothly.", "学習：非常口の障害ブロックを壊して避難をスムーズにしましょう。"))
+            cols = st.columns(6)
+            for idx in range(6):
+                lbl = "🧱" if st.session_state.smp2_blocks[idx] else "✅"
+                if cols[idx].button(lbl, key=f"smp2_{idx}", use_container_width=True):
+                    st.session_state.smp2_blocks[idx] = False
+                    st.rerun()
+            cleared = st.session_state.smp2_blocks.count(False)
+            st.progress(cleared / 6)
+            if cleared == 6:
+                st.success(tr("🎯 Semua 6 blok penghalang hancur! Jalur evakuasi terbuka penuh!", "🎯 All 6 obstacle blocks blasted! Evacuation route wide open!", "🎯 6つの障害ブロックをすべて破壊！避難経路が開通しました！"))
+            if st.button(tr("🔄 Muat Ulang Blok", "🔄 Reload Blocks", "🔄 ブロックをリセット")):
+                st.session_state.smp2_blocks = [True] * 6
+                st.rerun()
+
+        elif game_smp.startswith("3."):
+            st.markdown(f"#### {game_smp}")
+            st.write(tr("Materi: Gunakan APAR sesuai prosedur PASS (Pull, Aim, Squeeze, Sweep) dan arahkan ke pangkal api.", "Lesson: Use a fire extinguisher via PASS (Pull, Aim, Squeeze, Sweep) aimed at the base of the fire.", "学習：消火器は火元に向けてPASS（ピンを抜く・狙う・握る・掃く）で使いましょう。"))
+            step = st.radio(tr("Arahkan semprotan APAR ke mana?", "Aim the extinguisher nozzle at:", "消火器のノズルをどこに向ける？"), [
+                tr("Pangkal api (bukan ujung lidah api)", "Base of the fire (not the top of the flames)", "炎の先端ではなく「火元」"),
+                tr("Asap di langit-langit", "Smoke on the ceiling", "天井の煙")
+            ])
+            if st.button(tr("🧯 Semprotkan APAR", "🧯 Spray Extinguisher", "🧯 消火器を噴射")):
+                if step.startswith("Pangkal") or step.startswith("Base") or "火元" in step:
+                    st.success(tr("🔥 Api berhasil dikendalikan dengan aman!", "🔥 Fire controlled safely!", "🔥 火元を安全に鎮火しました！"))
+                else:
+                    st.error(tr("Arahkan ke pangkal api agar pemadaman efektif!", "Aim at the base of the fire for effective suppression!", "効果的に消火するには火元を狙いましょう！"))
+
+        elif game_smp.startswith("4."):
+            st.markdown(f"#### {game_smp}")
+            st.write(tr("Materi: Identifikasi potensi bahaya di sekolah sebelum bencana terjadi.", "Lesson: Identify school hazards before disasters occur.", "学習：災害が起きる前に校内の危険箇所を特定しましょう。"))
+            opts = st.multiselect(
+                tr("Pilih titik bahaya:", "Select hazards:", "危険箇所を選択："),
+                [tr("Rak tinggi tanpa pengait dinding", "Unanchored tall shelves", "壁に固定されていない高い棚"), tr("Kabel terbuka dekat air", "Exposed wires near water", "水辺のむき出し配線"), tr("Papan tulis bersih", "Clean whiteboard", "きれいなホワイトボード")]
+            )
+            if st.button(tr("✅ Cek Audit Bahaya", "✅ Check Hazard Audit", "✅ 危険監査を確認")):
+                if tr("Papan tulis bersih", "Clean whiteboard", "きれいなホワイトボード") not in opts and len(opts) == 2:
+                    st.success(tr("🕵️ Audit tepat! Semua bahaya utama ditemukan.", "🕵️ Spot-on audit! All main hazards found.", "🕵️ 的確な監査です！主要な危険箇所をすべて発見しました。"))
+                else:
+                    st.warning(tr("Pilih tepat 2 bahaya (rak tidak terikat & kabel dekat air) tanpa papan tulis.", "Pick exactly 2 hazards (unanchored shelf & wire near water) without the whiteboard.", "ホワイトボードを除き、2つの危険箇所を選んでください。"))
+
+        else:
+            st.markdown(f"#### {game_smp}")
+            st.write(tr("Materi: Langkah pertolongan pertama dasar sambil menunggu petugas/guru terlatih.", "Lesson: Basic first aid steps while waiting for trained responders/teachers.", "学習：教員や救急隊員が到着するまでの基本応急処置を選びましょう。"))
+            aid = st.selectbox(tr("Kondisi: Teman terkilir ringan saat evakuasi", "Scenario: Classmate has a mild sprain during drill", "状況：避難訓練中に友人が軽く足を捻挫しました"), [
+                tr("Istirahatkan bagian cedera, kompres dingin, dan lapor tim P3K/guru", "Rest the injury, apply cold compress, and report to first-aid team/teacher", "患部を安静にして冷やし、救護班・教員に報告する"),
+                tr("Memaksa berlari agar cepat sampai", "Force them to run to finish faster", "早く着くように無理やり走らせる")
+            ])
+            if st.button(tr("🩺 Terapkan P3K", "🩺 Apply First Aid", "🩺 応急処置を実行")):
+                if aid.startswith("Istirahatkan") or aid.startswith("Rest") or "患部" in aid:
+                    st.success(tr("🩹 Penanganan awal tepat dan aman!", "🩹 Proper and safe initial care!", "🩹 適切で安全な初期対応です！"))
+                else:
+                    st.error(tr("Jangan memaksa korban cedera untuk berlari!", "Never force an injured person to run!", "負傷者に無理やり走らせないでください！"))
+
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    # ================= 5 GAME SMA =================
     else:
-        st.markdown(f"### 🧭 {tr('Level SMA: Komandan Tim Siaga Bencana', 'High School Level: Disaster Response Commander', '高校生レベル：防災チーム司令官')}")
-        st.write(tr("Alokasikan anggaran terbatas untuk memaksimalkan ketangguhan sekolah.", "Allocate limited budget to maximize school resilience.", "限られた予算を配分して学校のレジリエンスを最大化してください。"))
-        budget = st.slider(tr("Anggaran Sekolah (Poin)", "School Budget (Points)", "学校予算（ポイント）"), 20, 100, 60, 10)
-        programs = {
-            tr("Audit Struktur Bangunan (30 poin)", "Building Structure Audit (30 pts)", "建物構造の安全診断 (30点)"): 30,
-            tr("Sistem Peringatan Dini (25 poin)", "Early Warning System (25 pts)", "早期警報システム (25点)"): 25,
-            tr("Pelatihan Evakuasi Inklusif (20 poin)", "Inclusive Evacuation Drill (20 pts)", "インクルーシブ避難訓練 (20点)"): 20,
-            tr("Pos Komunikasi & Anti-Hoaks (15 poin)", "Crisis Comms & Anti-Hoaks Desk (15 pts)", "危機広報・デマ対策班 (15点)"): 15
-        }
-        chosen = st.multiselect(tr("Pilih Program Prioritas:", "Select Priority Programs:", "優先プログラムを選択："), list(programs.keys()))
-        used = sum(programs[p] for p in chosen)
-        c_s1, c_s2 = st.columns(2)
-        c_s1.metric(tr("Sisa Anggaran", "Remaining Budget", "残予算"), f"{budget - used} pts")
-        res_score = min(100, 25 + len(chosen) * 18) if used <= budget else max(0, 25 + len(chosen) * 18 - (used - budget) * 2)
-        c_s2.metric(tr("Indeks Ketangguhan", "Resilience Index", "レジリエンス指数"), f"{res_score}/100")
-        if used > budget:
-            st.error(tr("⚠️ Anggaran melebihi batas! Kurangi pilihan program.", "⚠️ Budget exceeded! Reduce selected programs.", "⚠️ 予算オーバーです！プログラムを減らしてください。"))
+        game_sma = st.selectbox(
+            tr("Pilih Game SMA (1 dari 5)", "Choose High School Game (1 of 5)", "高校生ゲームを選択（全5種）"),
+            [
+                tr("1. 🧟 Krisis Banjir & Reruntuhan (Command Escape)", "1. 🧟 Flood & Collapse Crisis (Command Escape)", "1. 🧟 洪水・倒壊危機からの指揮脱出"),
+                tr("2. 🧱 Block Blast Rute Logistik & Evakuasi", "2. 🧱 Logistics & Evacuation Block Blast", "2. 🧱 物流・避難ルート ブロックブラスト"),
+                tr("3. 📡 Tangkal Hoaks & Krisis Komunikasi", "3. 📡 Counter Hoaxes & Comms Crisis", "3. 📡 デマ対策・危機広報チャレンジ"),
+                tr("4. 🏗️ Audit Mitigasi Struktural Sekolah", "4. 🏗️ School Structural Mitigation Audit", "4. 🏗️ 学校の構造防災監査ミッション"),
+                tr("5. 🎖️ Komandan Posko Darurat Terpadu", "5. 🎖️ Unified Emergency Command Center", "5. 🎖️ 統合緊急対策本部コマンダー")
+            ]
+        )
+        st.markdown('<div class="arena-box">', unsafe_allow_html=True)
 
-# ---------- TAB 5: ANALITIK LANJUTAN (WHAT-IF SIMULATOR & ANOMALY) ----------
+        if game_sma.startswith("1."):
+            if "sma1_safe" not in st.session_state: st.session_state.sma1_safe = 50
+            st.markdown(f"#### {game_sma}")
+            st.write(tr("Materi: Pimpin evakuasi kelompok siswa menuju titik aman sambil memprioritaskan kelompok rentan.", "Lesson: Lead student group evacuation to safety while prioritizing vulnerable peers.", "学習：要配慮者を優先しながら生徒グループを安全な場所へ避難誘導しましょう。"))
+            st.metric(tr("Indeks Keselamatan Tim", "Team Safety Index", "チーム安全指数"), f"{st.session_state.sma1_safe}%")
+            c1, c2, c3 = st.columns(3)
+            if c1.button(tr("🤝 Evakuasi Terkoordinasi (+25%)", "🤝 Coordinated Evacuation (+25%)", "🤝 連携避難誘導 (+25%)")):
+                st.session_state.sma1_safe = min(100, st.session_state.sma1_safe + 25)
+            if c2.button(tr("⚡ Tinggalkan Rombongan (-30%)", "⚡ Split & Leave Group (-30%)", "⚡ 集団から離脱 (-30%)")):
+                st.session_state.sma1_safe = max(0, st.session_state.sma1_safe - 30)
+            if c3.button(tr("🔄 Ulangi", "🔄 Reset", "🔄 リセット")):
+                st.session_state.sma1_safe = 50
+            if st.session_state.sma1_safe >= 100:
+                st.success(tr("🎖️ Misi komando sukses! Seluruh tim aman!", "🎖️ Command mission complete! Entire team safe!", "🎖️ 指揮ミッション成功！全員が無事です！"))
+
+        elif game_sma.startswith("2."):
+            if "sma2_grid" not in st.session_state:
+                st.session_state.sma2_grid = [True] * 9
+            st.markdown(f"#### {game_sma}")
+            st.write(tr("Materi: Bersihkan blok hambatan akses logistik medis & evakuasi pada grid sekolah.", "Lesson: Blast access blocks for medical logistics and evacuation across the school grid.", "学習：医療物資と避難アクセスの障害ブロックを消去しましょう。"))
+            for r in range(3):
+                cols = st.columns(3)
+                for c in range(3):
+                    i = r * 3 + c
+                    icon = "🧱" if st.session_state.sma2_grid[i] else "🚑"
+                    if cols[c].button(icon, key=f"sma2_{i}", use_container_width=True):
+                        st.session_state.sma2_grid[i] = False
+                        st.rerun()
+            done = st.session_state.sma2_grid.count(False)
+            st.progress(done / 9)
+            if done == 9:
+                st.success(tr("🚑 Akses logistik & evakuasi terbuka 100%!", "🚑 Logistics & evacuation access 100% open!", "🚑 物資・避難ルートが100%開通しました！"))
+            if st.button(tr("🔄 Reset Grid", "🔄 Reset Grid", "🔄 グリッドを戻す")):
+                st.session_state.sma2_grid = [True] * 9
+                st.rerun()
+
+        elif game_sma.startswith("3."):
+            st.markdown(f"#### {game_sma}")
+            st.write(tr("Materi: Verifikasi informasi darurat sebelum dibagikan ke warga sekolah.", "Lesson: Verify emergency information before sharing with the school community.", "学習：学校コミュニティに共有する前に緊急情報を検証しましょう。"))
+            msg = st.radio(tr("Pesan masuk tidak terverifikasi:", "Incoming unverified message:", "未確認の緊急メッセージ："), [
+                tr("Tahan penyebaran, verifikasi ke BPBD/pihak sekolah resmi, lalu beri pengumuman resmi", "Hold sharing, verify with official authorities/school command, then issue official notice", "拡散を控え、防災機関・学校本部に確認してから公式案内を出す"),
+                tr("Teruskan langsung ke semua grup kelas", "Forward immediately to all class chats", "すべてのクラスチャットにすぐ転送する")
+            ])
+            if st.button(tr("📡 Kirim Keputusan Humas", "📡 Submit Comms Decision", "📡 広報判断を送信")):
+                if msg.startswith("Tahan") or msg.startswith("Hold") or "拡散を控え" in msg:
+                    st.success(tr("📢 Komunikasi krisis tepat! Warga sekolah terhindar dari hoaks.", "📢 Sharp crisis comms! School community protected from hoaxes.", "📢 的確な危機広報です！デマから学校を守りました。"))
+                else:
+                    st.error(tr("⚠️ Menyebar info belum terverifikasi memicu kepanikan!", "⚠️ Spreading unverified news triggers panic!", "⚠️ 未確認情報の拡散はパニックを招きます！"))
+
+        elif game_sma.startswith("4."):
+            st.markdown(f"#### {game_sma}")
+            st.write(tr("Materi: Prioritaskan mitigasi struktural & jalur akses aman sesuai anggaran.", "Lesson: Prioritize structural mitigation & safe access routes within budget.", "学習：予算内で構造的対策と安全な避難経路を優先しましょう。"))
+            pts = st.slider(tr("Anggaran Mitigasi (Poin)", "Mitigation Budget (Points)", "対策予算（ポイント）"), 20, 100, 60, 10)
+            picks = st.multiselect(tr("Pilih Fokus:", "Select Focus:", "重点項目を選択："), [
+                tr("Perkuatan jalur evakuasi & rambu (35 poin)", "Reinforce evacuation paths & signs (35 pts)", "避難経路・標識の強化 (35点)"),
+                tr("Audit keamanan bangunan (35 poin)", "Building safety audit (35 pts)", "建物安全監査 (35点)"),
+                tr("Dekorasi aula serbaguna (30 poin)", "Auditorium decoration (30 pts)", "多目的ホールの装飾 (30点)")
+            ])
+            cost = (35 if len(picks) > 0 and tr("Perkuatan jalur evakuasi & rambu (35 poin)", "Reinforce evacuation paths & signs (35 pts)", "避難経路・標識の強化 (35点)") in picks else 0) + \
+                   (35 if tr("Audit keamanan bangunan (35 poin)", "Building safety audit (35 pts)", "建物安全監査 (35点)") in picks else 0) + \
+                   (30 if tr("Dekorasi aula serbaguna (30 poin)", "Auditorium decoration (30 pts)", "多目的ホールの装飾 (30点)") in picks else 0)
+            if cost <= pts:
+                st.success(tr(f"🏗️ Rencana valid! Terpakai {cost}/{pts} poin.", f"🏗️ Valid plan! Used {cost}/{pts} pts.", f"🏗️ 有効な計画です！{cost}/{pts}ポイント使用。"))
+            else:
+                st.error(tr(f"Melebihi anggaran ({cost}/{pts} poin)!", f"Over budget ({cost}/{pts} pts)!", f"予算超過（{cost}/{pts}ポイント）！"))
+
+        else:
+            st.markdown(f"#### {game_sma}")
+            st.write(tr("Materi: Koordinasi lintas unit saat simulasi darurat sekolah.", "Lesson: Cross-unit coordination during a school emergency drill.", "学習：学校防災訓練中の各班連携を指揮しましょう。"))
+            unit = st.selectbox(tr("Unit Utama yang Diaktifkan:", "Primary Unit Activated:", "優先稼働させる班："), [
+                tr("Tim Evakuasi + Tim P3K + Pos Informasi Resmi", "Evacuation Team + First Aid + Official Info Desk", "避難班＋救護班＋公式情報窓口"),
+                tr("Menghentikan seluruh koordinasi", "Halting all coordination", "すべての連携を停止")
+            ])
+            if st.button(tr("🎖️ Jalankan Komando", "🎖️ Execute Command", "🎖️ 指揮を実行")):
+                if unit.startswith("Tim Evakuasi") or unit.startswith("Evacuation") or "避難班" in unit:
+                    st.success(tr("🎖️ Komando terpadu berjalan efektif!", "🎖️ Unified command executed effectively!", "🎖️ 統合指揮が効果的に機能しました！"))
+                else:
+                    st.error(tr("Koordinasi wajib dipertahankan saat darurat!", "Coordination must be maintained in emergencies!", "緊急時は連携を維持する必要があります！"))
+
+        st.markdown('</div>', unsafe_allow_html=True)
+
+# ---------- TAB 5: ANALITIK LANJUTAN ----------
 with tabs[5]:
     st.subheader(tr("🧠 Analitik Lanjutan & Simulator What-If", "🧠 Advanced Analytics & What-If Simulator", "🧠 高度分析・What-Ifシミュレーター"))
-    st.write(tr(
-        "Simulasikan dampak peningkatan fasilitas SPAB terhadap kenaikan skor kesiapsiagaan rata-rata nasional.",
-        "Simulate the impact of upgrading SPAB facilities on the national average preparedness score.",
-        "SPAB設備の改善が全国平均防災スコアに与える影響をシミュレーションします。"
-    ))
-
     col_w1, col_w2, col_w3 = st.columns(3)
     with col_w1:
-        boost_evac = st.slider(tr("Tambah Cakupan Jalur Evakuasi (%)", "Boost Evacuation Routes (%)", "避難経路整備率の増加 (%)"), 0, 30, 10)
+        boost_evac = st.slider(tr("Tambah Jalur Evakuasi (%)", "Boost Evacuation Routes (%)", "避難経路整備率の増加 (%)"), 0, 30, 10)
     with col_w2:
-        boost_drill = st.slider(tr("Tambah Frekuensi Simulasi (%)", "Boost Drill Coverage (%)", "避難訓練実施率の増加 (%)"), 0, 30, 15)
+        boost_drill = st.slider(tr("Tambah Simulasi Rutin (%)", "Boost Drill Coverage (%)", "避難訓練実施率の増加 (%)"), 0, 30, 15)
     with col_w3:
         boost_sign = st.slider(tr("Tambah Rambu & Titik Kumpul (%)", "Boost Signs & Assembly (%)", "標識・避難場所の増加 (%)"), 0, 30, 10)
 
@@ -715,60 +980,39 @@ with tabs[5]:
     m2.metric(tr("Proyeksi Skor Baru", "Projected Score", "予測スコア"), f"{proj_avg:.1f}", f"+{proj_avg - curr_avg:.1f}")
     m3.metric(tr("Target Nasional", "National Target", "国家目標値"), "85.0", f"{proj_avg - 85.0:.1f}")
 
-    st.markdown(f"#### 🚨 {tr('Deteksi Prioritas Intervensi (Skor < 70)', 'Priority Intervention Detection (Score < 70)', '優先介入エリア検出 (スコア70未満)')}")
-    low_df = view[view["skor_kesiapsiagaan"] < 70].sort_values("skor_kesiapsiagaan")
-    if len(low_df):
-        st.dataframe(low_df[["provinsi", "wilayah", "risiko_utama", "simulasi_pct", "skor_kesiapsiagaan"]], use_container_width=True, hide_index=True)
-    else:
-        st.success(tr("Seluruh provinsi pada filter ini telah mencapai skor >= 70.", "All provinces in this filter have reached a score >= 70.", "選択されたすべての州がスコア70以上を達成しています。"))
-
 # ---------- TAB 6: WORKSPACE & ADMIN ----------
 with tabs[6]:
     st.subheader(tr("🧰 Workspace, Simpan Tampilan & Kamus Data", "🧰 Workspace, Saved Views & Data Dictionary", "🧰 ワークスペース・表示保存・データ辞書"))
-
     col_ws1, col_ws2 = st.columns(2)
     with col_ws1:
-        st.markdown(f"#### 🔖 {tr('Simpan Filter Tampilan (Bookmarks)', 'Save Filter View (Bookmarks)', 'フィルター設定の保存')}")
-        view_name = st.text_input(tr("Nama Tampilan", "View Name", "表示名"), placeholder="Contoh: Fokus Sumatera Risiko Tinggi")
+        view_name = st.text_input(tr("Nama Tampilan", "View Name", "表示名"), placeholder="Fokus Sumatera")
         if st.button(tr("Simpan Tampilan Aktif", "Save Active View", "現在の設定を保存")):
             if view_name.strip():
                 st.session_state.saved_views[view_name] = {
                     "provinsi": province,
                     "kawasan": region,
-                    "min_skor": min_score,
-                    "waktu": datetime.now().strftime("%H:%M:%S")
+                    "min_skor": min_score
                 }
                 st.success(tr(f"Tampilan '{view_name}' tersimpan!", f"View '{view_name}' saved!", f"表示「{view_name}」を保存しました！"))
         if st.session_state.saved_views:
             st.json(st.session_state.saved_views)
 
     with col_ws2:
-        st.markdown(f"#### 📖 {tr('Kamus Data & Indikator SPAB', 'SPAB Data Dictionary', 'SPABデータ辞書')}")
         dict_df = pd.DataFrame([
-            ("sekolah_terdata", tr("Jumlah sekolah yang masuk pendataan SPAB", "Number of schools recorded in SPAB", "SPABに登録された学校数")),
-            ("risiko_tinggi", tr("1 = Indikator kerawanan tinggi, 0 = Standar", "1 = High hazard indicator, 0 = Standard", "1 = 高リスク指標、0 = 標準")),
-            ("jalur_evakuasi_pct", tr("Persentase sekolah dengan jalur evakuasi layak", "Percentage of schools with proper evacuation routes", "適切な避難経路を持つ学校の割合")),
-            ("skor_kesiapsiagaan", tr("Indeks komposit kesiapsiagaan sekolah (0–100)", "Composite school preparedness index (0–100)", "学校防災準備総合指数 (0–100)"))
+            ("sekolah_terdata", tr("Jumlah sekolah terdata SPAB", "Schools recorded in SPAB", "SPAB登録学校数")),
+            ("risiko_tinggi", tr("1 = Risiko tinggi, 0 = Standar", "1 = High risk, 0 = Standard", "1 = 高リスク、0 = 標準")),
+            ("skor_kesiapsiagaan", tr("Indeks kesiapsiagaan (0–100)", "Preparedness index (0–100)", "防災準備指数 (0–100)"))
         ], columns=[tr("Kolom", "Column", "列名"), tr("Definisi", "Definition", "定義")])
         st.dataframe(dict_df, use_container_width=True, hide_index=True)
 
 # ---------- TAB 7: PANDUAN ----------
 with tabs[7]:
-    st.subheader(tr("📘 Panduan Penggunaan Dashboard SPAB", "📘 SPAB Dashboard User Guide", "📘 SPABダッシュボード利用ガイド"))
-    with st.expander(tr("1. Navigasi Bahasa & Tema Merah-Putih", "1. Language & Red-White Theme Navigation", "1. 言語および赤白テーマの切替"), expanded=True):
-        st.write(tr(
-            "Gunakan panel kiri (sidebar) untuk berpindah antara bahasa Indonesia, Inggris, dan Jepang (日本語). Tema terang memadukan latar putih bersih dengan aksen merah tegas dan teks hitam agar nyaman dibaca.",
-            "Use the left sidebar to switch between Indonesian, English, and Japanese (日本語). Light mode pairs crisp white backgrounds with bold red accents and black text for optimal readability.",
-            "左側のサイドバーからインドネシア語・英語・日本語を切り替えられます。ライトモードでは清潔な白背景に鮮やかな赤のアクセントと黒文字を採用しています。"
-        ))
-    with st.expander(tr("2. Mode Peta Satelit & Google Maps Style", "2. Satellite & Google Maps Style Modes", "2. 衛星写真モードとGoogleマップ風表示")):
-        st.write(tr(
-            "Pada tab Peta Satelit & Maps, Anda dapat beralih antara tampilan jalan raya modern (ala Google Maps), citra satelit bumi resolusi tinggi, dan peta standar tanpa memerlukan kunci API tambahan.",
-            "In the Satellite & Maps tab, you can switch between modern street views (Google Maps style), high-resolution satellite imagery, and standard maps without needing external API keys.",
-            "「衛星・地図マップ」タブでは、追加のAPIキーなしでGoogleマップ風の道路地図、高解像度の衛星画像、標準マップを切り替えられます。"
-        ))
-    with st.expander(tr("3. Format Unggah CSV Kustom", "3. Custom CSV Upload Format", "3. カスタムCSVアップロード形式")):
-        st.code("provinsi,wilayah,sekolah_terdata,risiko_utama,risiko_tinggi,jalur_evakuasi_pct,titik_kumpul_pct,rambu_pct,simulasi_pct,skor_kesiapsiagaan")
+    st.subheader(tr("📘 Panduan Dashboard SPAB", "📘 SPAB Dashboard Guide", "📘 SPABダッシュボードガイド"))
+    st.write(tr(
+        "Gunakan sidebar untuk mengganti bahasa (Indonesia, English, 日本語), mode gelap/terang, serta filter wilayah.",
+        "Use the sidebar to switch languages (Indonesian, English, Japanese), dark/light mode, and region filters.",
+        "サイドバーから言語（インドネシア語・英語・日本語）、ダーク/ライトモード、地域フィルターを切り替えられます。"
+    ))
 
 st.markdown("---")
 st.caption(tr(
