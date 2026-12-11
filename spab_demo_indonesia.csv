@@ -1,0 +1,39 @@
+provinsi,wilayah,sekolah_terdata,risiko_utama,risiko_tinggi,jalur_evakuasi_pct,titik_kumpul_pct,rambu_pct,simulasi_pct,skor_kesiapsiagaan
+Aceh,Sumatra,103,Banjir,8,44,35,29,28,47
+Sumatera Utara,Sumatra,140,Tsunami,15,55,48,46,47,56
+Sumatera Barat,Sumatra,177,Banjir,22,66,61,63,66,65
+Riau,Sumatra,214,Tsunami,29,77,74,80,85,74
+Kepulauan Riau,Sumatra,251,Banjir,36,88,87,27,28,83
+Jambi,Sumatra,288,Tsunami,43,38,34,44,47,92
+Sumatera Selatan,Sumatra,325,Banjir,8,49,47,61,66,40
+Kepulauan Bangka Belitung,Sumatra,362,Tsunami,15,60,60,78,85,49
+Bengkulu,Sumatra,399,Banjir,22,71,73,25,28,58
+Lampung,Sumatra,436,Tsunami,29,82,86,42,47,67
+DKI Jakarta,Jawa,473,Banjir,36,93,33,59,66,76
+Jawa Barat,Jawa,90,Tsunami,43,43,46,76,85,85
+Jawa Tengah,Jawa,127,Banjir,8,54,59,93,28,94
+DI Yogyakarta,Jawa,164,Tsunami,15,65,72,40,47,42
+Jawa Timur,Jawa,201,Banjir,22,76,85,57,66,51
+Banten,Jawa,238,Tsunami,29,87,32,74,85,60
+Bali,Bali-Nusa Tenggara,275,Banjir,36,37,45,91,28,69
+Nusa Tenggara Barat,Bali-Nusa Tenggara,312,Tsunami,43,48,58,38,47,78
+Nusa Tenggara Timur,Bali-Nusa Tenggara,349,Banjir,8,59,71,55,66,87
+Kalimantan Barat,Kalimantan,386,Tsunami,15,70,84,72,85,35
+Kalimantan Tengah,Kalimantan,423,Banjir,22,81,31,89,28,44
+Kalimantan Selatan,Kalimantan,460,Tsunami,29,92,44,36,47,53
+Kalimantan Timur,Kalimantan,497,Banjir,36,42,57,53,66,62
+Kalimantan Utara,Kalimantan,114,Tsunami,43,53,70,70,85,71
+Sulawesi Utara,Sulawesi,151,Banjir,8,64,83,87,28,80
+Gorontalo,Sulawesi,188,Tsunami,15,75,30,34,47,89
+Sulawesi Tengah,Sulawesi,225,Banjir,22,86,43,51,66,37
+Sulawesi Barat,Sulawesi,262,Tsunami,29,36,56,68,85,46
+Sulawesi Selatan,Sulawesi,299,Banjir,36,47,69,85,28,55
+Sulawesi Tenggara,Sulawesi,336,Tsunami,43,58,82,32,47,64
+Maluku,Maluku-Papua,373,Banjir,8,69,95,49,66,73
+Maluku Utara,Maluku-Papua,410,Tsunami,15,80,42,66,85,82
+Papua,Maluku-Papua,447,Banjir,22,91,55,83,28,91
+Papua Barat,Maluku-Papua,484,Tsunami,29,41,68,30,47,39
+Papua Selatan,Maluku-Papua,101,Banjir,36,52,81,47,66,48
+Papua Tengah,Maluku-Papua,138,Tsunami,43,63,94,64,85,57
+Papua Pegunungan,Maluku-Papua,175,Banjir,8,74,41,81,28,66
+Papua Barat Daya,Maluku-Papua,212,Tsunami,15,85,54,28,47,75
