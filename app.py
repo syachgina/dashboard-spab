@@ -19,12 +19,12 @@ def tr(id_text, en_text):
 
 # ---------- THEME: explicit foreground/background colors ----------
 if dark:
-    BG, PANEL, TEXT, MUTED, BORDER = "#171717", "#242424", "#FFFFFF", "#E5E5E5", "#454545"
-    RED, RED2, WHITE, BLACK = "#EF4444", "#991B1B", "#FFFFFF", "#111111"
+    BG, PANEL, TEXT, MUTED, BORDER = "#120707", "#7F1111", "#FFFFFF", "#FFF1F1", "#B91C1C"
+    RED, RED2, WHITE, BLACK = "#E00016", "#A80012", "#FFFFFF", "#090909"
     PLOT = "plotly_dark"
 else:
-    BG, PANEL, TEXT, MUTED, BORDER = "#FFF8F8", "#FFFFFF", "#202020", "#555555", "#F0CACA"
-    RED, RED2, WHITE, BLACK = "#C62828", "#8E1717", "#FFFFFF", "#171717"
+    BG, PANEL, TEXT, MUTED, BORDER = "#FFF5F5", "#FFFFFF", "#171717", "#444444", "#F2B8BE"
+    RED, RED2, WHITE, BLACK = "#D00018", "#A80012", "#FFFFFF", "#090909"
     PLOT = "plotly_white"
 
 st.markdown(f"""
@@ -137,7 +137,9 @@ tabs = st.tabs([
     tr("🗺️ Peta Risiko", "🗺️ Risk Map"),
     tr("📈 Analisis", "📈 Analytics"),
     tr("🏫 Data Provinsi", "🏫 Province Data"),
-    tr("🎮 7 Game Siaga", "🎮 7 Safety Games"),
+    tr("🎮 Game Petualangan", "🎮 Adventure Games"),
+    tr("🧠 Analitik Lanjutan", "🧠 Advanced Analytics"),
+    tr("🧰 Workspace & Admin", "🧰 Workspace & Admin"),
     tr("📘 Panduan", "📘 Guide")
 ])
 
@@ -232,67 +234,182 @@ with tabs[3]:
     st.download_button(tr("⬇️ Unduh data CSV", "⬇️ Download CSV data"),
         view.to_csv(index=False).encode("utf-8"), "spab_indonesia.csv", "text/csv")
 
-# ---------- 7 EDUCATIONAL MINI GAMES ----------
-games = [
-    {"name":("Kuis Cepat","Quick Quiz"),"q":("Saat gempa terjadi di kelas, tindakan awal yang tepat adalah…","During an earthquake in class, the best first action is…"),
-     "opts":(["Merunduk, berlindung, dan berpegangan","Berlari ke jendela","Menggunakan lift"],["Drop, cover, and hold on","Run to the window","Use the elevator"]), "ans":0,
-     "why":("Lindungi kepala dan tubuh, jauhi kaca, lalu evakuasi setelah guncangan berhenti sesuai arahan.","Protect your head and body, stay away from glass, then evacuate after shaking stops as directed.")},
-    {"name":("Benar atau Salah","True or False"),"q":("Saat banjir, aman menerobos arus air yang terlihat dangkal.","During a flood, it is safe to walk through moving water that looks shallow."),
-     "opts":(["Benar","Salah"],["True","False"]), "ans":1,
-     "why":("Arus dangkal pun dapat menjatuhkan dan menyeret seseorang.","Even shallow moving water can knock a person down and sweep them away.")},
-    {"name":("Pilih Aksi Teraman","Choose the Safest Action"),"q":("Tercium bau gas/asap di area sekolah. Apa tindakanmu?","You smell gas or smoke at school. What do you do?"),
-     "opts":(["Mencari sumber sendiri","Menjauh, beri tahu guru/petugas, ikuti prosedur","Menyalakan sakelar"],["Investigate alone","Move away, alert staff, follow procedures","Turn on a switch"]), "ans":1,
-     "why":("Jangan mendekati sumber bahaya atau mengoperasikan sakelar di area yang dicurigai ada gas.","Do not approach the source or operate switches where gas may be present.")},
-    {"name":("Susun Tas Siaga","Emergency Bag"),"q":("Pilih barang yang paling tepat untuk tas siaga.","Choose the most suitable emergency-bag items."),
-     "opts":(["Air minum, P3K, senter, peluit","Kaca, lilin menyala, barang pecah belah","Mainan besar saja"],["Drinking water, first aid kit, flashlight, whistle","Glass, lit candle, breakables","Only large toys"]), "ans":0,
-     "why":("Pilih kebutuhan dasar yang aman dan sesuai kebutuhan pribadi/sekolah.","Choose safe essentials suited to personal and school needs.")},
-    {"name":("Pasangkan Bencana","Match the Hazard"),"q":("Gempa kuat di wilayah pesisir: respons paling tepat?","Strong earthquake in a coastal area: best response?"),
-     "opts":(["Menuju pantai","Segera menuju tempat tinggi/menjauh dari pantai","Menunggu di tepi laut"],["Go to the beach","Move to high ground/away from the coast immediately","Wait by the shore"]), "ans":1,
-     "why":("Gempa kuat atau lama di pesisir dapat menjadi tanda tsunami. Ikuti jalur evakuasi resmi.","A strong or long coastal earthquake can be a tsunami warning. Follow official evacuation routes.")},
-    {"name":("Urutan Evakuasi","Evacuation Order"),"q":("Apa urutan yang benar saat alarm evakuasi berbunyi?","What is the correct order when an evacuation alarm sounds?"),
-     "opts":(["Panik—berlari—kembali mengambil barang","Tetap tenang—ikuti arahan—gunakan jalur aman—menuju titik kumpul","Berfoto—menunggu teman—gunakan lift"],["Panic—run—return for belongings","Stay calm—follow instructions—use safe route—go to assembly point","Take photos—wait—use elevator"]), "ans":1,
-     "why":("Tetap tenang, jangan gunakan lift, dan lakukan pendataan di titik kumpul.","Stay calm, do not use elevators, and check attendance at the assembly point.")},
-    {"name":("Detektif Risiko","Risk Detective"),"q":("Kamu melihat kabel listrik terkelupas dekat genangan air. Apa yang harus dilakukan?","You see a damaged electrical cable near pooled water. What should you do?"),
-     "opts":(["Menyentuh untuk memeriksa","Menjauhkan orang dan segera melapor kepada petugas","Menyiram dengan air"],["Touch it to inspect","Keep people away and immediately report it","Pour water on it"]), "ans":1,
-     "why":("Jangan menyentuh kabel atau air di sekitarnya. Jauhkan orang dan laporkan kepada petugas berwenang.","Do not touch the cable or nearby water. Keep people away and notify authorized staff.")}
-]
-
+# ---------- PLAYABLE SPAB GAMES: SD / SMP / SMA ----------
 with tabs[4]:
-    st.subheader(tr("🎮 Tujuh permainan edukasi SPAB", "🎮 Seven SPAB learning games"))
-    st.caption(tr("Pilih permainan, jawab tantangan, dan kumpulkan poin.", "Choose a game, answer the challenge, and collect points."))
-    game_names = [tr(g["name"][0],g["name"][1]) for g in games]
-    selected = st.selectbox(tr("Pilih permainan","Choose a game"), game_names)
-    idx = game_names.index(selected)
-    g = games[idx]
-    if "game_scores" not in st.session_state:
-        st.session_state.game_scores = {}
-    if "game_answers" not in st.session_state:
-        st.session_state.game_answers = {}
-    st.progress((idx+1)/7, text=tr(f"Permainan {idx+1} dari 7", f"Game {idx+1} of 7"))
-    st.markdown(f"### {idx+1}. {selected}")
-    st.info(g["q"][0] if ID else g["q"][1])
-    options = g["opts"][0] if ID else g["opts"][1]
-    choice = st.radio(tr("Pilih jawaban","Choose your answer"), options, key=f"game_choice_{idx}")
-    if st.button(tr("Periksa jawaban","Check answer"), key=f"check_game_{idx}", type="primary"):
-        correct = options.index(choice) == g["ans"]
-        st.session_state.game_answers[idx] = correct
-        st.session_state.game_scores[idx] = 10 if correct else 0
-    if idx in st.session_state.game_answers:
-        if st.session_state.game_answers[idx]:
-            st.success(tr("🎉 Tepat! Kamu mendapat 10 poin.","🎉 Correct! You earned 10 points."))
+    st.subheader(tr("🎮 Petualangan Siaga SPAB", "🎮 SPAB Safety Adventures"))
+    st.caption(tr("Pilih jenjang. Setiap game memakai mekanik interaktif, bukan hanya kuis.",
+                  "Choose a school level. Each game uses interactive mechanics, not just quizzes."))
+    level = st.radio(tr("Jenjang pemain", "Player level"),
+                     ["SD — Petualangan Siaga Cilik", "SMP — Misi Evakuasi Sekolah",
+                      "SMA — Komandan Tim Siaga"], horizontal=False)
+    st.markdown("---")
+
+    # SD: inventory scavenger hunt
+    if level.startswith("SD"):
+        st.markdown("### 🧒 Level SD: Petualangan Siaga Cilik")
+        st.write(tr("Bantu karakter menyiapkan tas siaga. Pilih barang penting sebelum berangkat ke titik kumpul.",
+                    "Help the character prepare an emergency bag. Select essential items before going to the assembly point."))
+        essential = {"Air minum": "💧", "Senter": "🔦", "Kotak P3K": "🩹", "Peluit": "📣"}
+        distractors = {"Boneka besar": "🧸", "Konsol game": "🎮", "Vas kaca": "🏺", "Sepatu roda": "🛼"}
+        if "sd_bag" not in st.session_state:
+            st.session_state.sd_bag = []
+        if "sd_done" not in st.session_state:
+            st.session_state.sd_done = False
+        st.markdown("#### 🎒 Tas siaga — pilih benda")
+        cols = st.columns(4)
+        for i, (item, emoji) in enumerate({**essential, **distractors}.items()):
+            with cols[i % 4]:
+                if st.button(f"{emoji}\n{item}", key=f"sd_item_{item}", use_container_width=True):
+                    if item not in st.session_state.sd_bag:
+                        st.session_state.sd_bag.append(item)
+        st.write(tr("Isi tas:", "Bag contents:"), ", ".join(st.session_state.sd_bag) if st.session_state.sd_bag else "—")
+        if st.button(tr("Periksa tas siaga", "Check emergency bag"), type="primary"):
+            score = sum(x in essential for x in st.session_state.sd_bag) * 20
+            score -= sum(x in distractors for x in st.session_state.sd_bag) * 10
+            st.session_state.sd_score = max(0, min(100, score))
+            st.session_state.sd_done = True
+        if st.session_state.sd_done:
+            st.metric(tr("Skor persiapan", "Preparation score"), f"{st.session_state.get('sd_score',0)}/80")
+            if all(x in st.session_state.sd_bag for x in essential) and not any(x in st.session_state.sd_bag for x in distractors):
+                st.success(tr("🏅 Pahlawan Siaga! Tasmu berisi semua perlengkapan utama.", "🏅 Safety Hero! Your bag has all key supplies."))
+            else:
+                st.info(tr("Periksa kembali: prioritaskan air minum, senter, P3K, dan peluit. Hindari benda berat/pecah belah.",
+                           "Review your choices: prioritize water, flashlight, first aid, and whistle. Avoid heavy or breakable items."))
+        st.markdown("#### 🌎 Level 2 — Gempa di kelas")
+        st.write(tr("Layar bergetar! Pilih tempat perlindungan yang aman.", "The room shakes! Choose a safe shelter."))
+        shelter = st.radio(tr("Ke mana karakter harus bergerak?", "Where should the character move?"),
+                           [tr("Di bawah meja kokoh, lindungi kepala", "Under a sturdy desk, protect head"),
+                            tr("Dekat jendela kaca", "Near the glass window"),
+                            tr("Ke tangga saat guncangan", "To the stairs during shaking")],
+                           key="sd_shelter")
+        if st.button(tr("Arahkan karakter", "Move character"), key="sd_move"):
+            if shelter.startswith("Di bawah") or shelter.startswith("Under"):
+                st.success(tr("🛡️ Tepat! Karakter berlindung dan berpegangan sampai guncangan berhenti.",
+                              "🛡️ Correct! The character takes cover and holds on until shaking stops."))
+            else:
+                st.error(tr("Bahaya! Jauhi kaca dan jangan berlari saat guncangan. Coba lagi.", "Danger! Stay away from glass and don't run during shaking. Try again."))
+        st.markdown("#### 🟢 Level 3 — Ikuti jalur evakuasi")
+        if "sd_step" not in st.session_state: st.session_state.sd_step = 0
+        route = ["Kelas", "Koridor aman", "Pintu keluar", "Lapangan / titik kumpul"]
+        st.progress(st.session_state.sd_step / 3)
+        st.markdown(" ➜ ".join("📍 "+x for x in route))
+        a,b = st.columns(2)
+        with a:
+            if st.button(tr("Berjalan mengikuti rambu ➜", "Walk following signs ➜"), key="sd_route"):
+                st.session_state.sd_step = min(3, st.session_state.sd_step+1)
+        with b:
+            if st.button(tr("Ulangi jalur", "Reset route"), key="sd_reset"):
+                st.session_state.sd_step = 0
+        if st.session_state.sd_step == 3:
+            st.success(tr("🏅 Berhasil tiba di titik kumpul. Berjalan tertib, jangan berlari.", "🏅 You reached the assembly point. Walk calmly; do not run."))
+
+    # SMP: click-to-investigate hazards and choose evacuation route
+    elif level.startswith("SMP"):
+        st.markdown("### 🕵️ Level SMP: Misi Evakuasi Sekolah")
+        st.write(tr("Jelajahi area sekolah. Tandai objek yang berbahaya sebelum simulasi evakuasi dimulai.",
+                    "Explore the school. Flag hazards before the evacuation drill begins."))
+        hazards = {
+            "Laboratorium IPA": ["Botol bahan kimia tidak berlabel", "Lemari tinggi tidak terikat", "Meja tertata rapi"],
+            "Perpustakaan": ["Rak buku berat tidak dipasang ke dinding", "Jalur keluar terhalang kardus", "Pintu darurat bebas hambatan"],
+            "Kantin": ["Kabel listrik terkelupas dekat air", "Tabung LPG tidak aman", "Tempat sampah tertutup"]
+        }
+        correct_hazards = {"Botol bahan kimia tidak berlabel","Lemari tinggi tidak terikat",
+                           "Rak buku berat tidak dipasang ke dinding","Jalur keluar terhalang kardus",
+                           "Kabel listrik terkelupas dekat air","Tabung LPG tidak aman"}
+        if "smp_found" not in st.session_state: st.session_state.smp_found = []
+        for room, objects in hazards.items():
+            with st.expander("🏫 "+room, expanded=True):
+                cols = st.columns(3)
+                for i,obj in enumerate(objects):
+                    with cols[i]:
+                        if st.button("🔎 "+obj, key=f"smp_{room}_{i}", use_container_width=True):
+                            if obj not in st.session_state.smp_found:
+                                st.session_state.smp_found.append(obj)
+        found = len(set(st.session_state.smp_found) & correct_hazards)
+        st.metric(tr("Risiko ditemukan", "Hazards found"), f"{found}/6")
+        st.progress(found/6)
+        if found == 6:
+            st.success(tr("🏅 Detektif Risiko! Semua titik bahaya teridentifikasi.", "🏅 Risk Detective! All hazards identified."))
+        st.markdown("#### 🚨 Tantangan manajemen situasi")
+        scenario = st.selectbox(tr("Situasi darurat", "Emergency scenario"), [
+            tr("Asap terlihat di koridor", "Smoke is visible in the corridor"),
+            tr("Air banjir mulai masuk ke lantai dasar", "Floodwater is entering the ground floor")])
+        action = st.radio(tr("Pilih tindakan tim", "Choose the team's action"), [
+            tr("Aktifkan prosedur sekolah, beri peringatan, evakuasi melalui jalur aman dan lapor petugas",
+               "Activate school procedures, alert people, evacuate by a safe route and notify responders"),
+            tr("Gunakan lift dan kembali mengambil barang", "Use the elevator and return for belongings"),
+            tr("Menyentuh kabel/peralatan yang terendam", "Touch submerged electrical equipment")], key="smp_action")
+        if st.button(tr("Jalankan simulasi", "Run simulation"), key="smp_run"):
+            if action.startswith("Aktifkan") or action.startswith("Activate"):
+                st.success(tr("Keputusan aman. Koordinasikan dengan guru/petugas dan ikuti SOP setempat.",
+                              "Safe decision. Coordinate with staff and follow local procedures."))
+            else:
+                st.error(tr("Keputusan berisiko. Evaluasi ulang tindakan dan ikuti SOP sekolah.", "Risky decision. Reconsider and follow school procedures."))
+        st.markdown("#### 🩹 Pos P3K")
+        injury = st.selectbox(tr("Teman mengalami kondisi", "A student has"), [
+            tr("Luka kecil", "Minor cut"), tr("Terkilir", "Sprain"), tr("Tidak sadar / cedera berat", "Unconscious / serious injury")])
+        aid = st.radio(tr("Langkah awal", "First response"), [
+            tr("Pastikan lokasi aman, panggil petugas terlatih, jangan memindahkan korban cedera berat sembarangan",
+               "Ensure the area is safe, call trained responders, do not move a seriously injured person unnecessarily"),
+            tr("Memberi obat sembarangan", "Give random medication"),
+            tr("Mengerumuni korban", "Crowd around the person")], key="smp_aid")
+        if st.button(tr("Konfirmasi P3K", "Confirm first aid"), key="smp_aid_btn"):
+            if aid.startswith("Pastikan") or aid.startswith("Ensure"):
+                st.success(tr("Tindakan awal tepat. Penanganan lanjutan harus dilakukan petugas terlatih.",
+                              "Good initial response. Further care should be provided by trained responders."))
+            else:
+                st.warning(tr("Utamakan keamanan lokasi, ruang untuk korban, dan bantuan terlatih.", "Prioritize scene safety, space for the person, and trained help."))
+
+    # SMA: crisis management strategy game
+    else:
+        st.markdown("### 🧭 Level SMA: Komandan Tim Siaga Bencana")
+        st.write(tr("Kamu memimpin tim siaga sekolah. Anggaran dan sumber daya terbatas. Tentukan prioritas mitigasi.",
+                    "You lead the school safety team. Budget and resources are limited. Set mitigation priorities."))
+        budget = st.slider(tr("Anggaran awal", "Starting budget"), 10, 100, 60, 5, key="sma_budget")
+        items = {
+            tr("Pelatihan evakuasi", "Evacuation training"): 20,
+            tr("Peringatan dini", "Early warning system"): 25,
+            tr("Audit keamanan bangunan", "Building safety audit"): 30,
+            tr("Aksesibilitas jalur evakuasi", "Accessible evacuation routes"): 20,
+            tr("Komunikasi krisis & anti-hoaks", "Crisis communication & anti-hoax"): 15
+        }
+        selected_items = st.multiselect(tr("Alokasikan program", "Allocate programs"), list(items.keys()), key="sma_programs")
+        spend = sum(items[x] for x in selected_items)
+        st.metric(tr("Sisa anggaran", "Remaining budget"), f"{budget-spend} / {budget} poin")
+        if spend > budget:
+            st.error(tr("Anggaran terlampaui. Kurangi program atau tingkatkan alokasi.", "Budget exceeded. Reduce programs or increase allocation."))
         else:
-            st.error(tr("Belum tepat. Pelajari penjelasan berikut.","Not quite. Review the explanation below."))
-        st.write(g["why"][0] if ID else g["why"][1])
-    total = sum(st.session_state.game_scores.values())
-    st.metric(tr("Total poin dari 7 permainan","Total points across 7 games"), f"{total}/70")
-    st.progress(total/70)
-    if st.button(tr("🔄 Ulangi semua permainan","🔄 Reset all games")):
-        st.session_state.game_scores = {}
-        st.session_state.game_answers = {}
-        st.rerun()
-    with st.expander(tr("Catatan keselamatan","Safety note")):
-        st.write(tr("Permainan ini untuk edukasi dasar, bukan pengganti SOP sekolah, latihan evakuasi, pelatihan resmi, atau arahan petugas.",
-                    "These games provide basic education and do not replace school SOPs, evacuation drills, official training, or instructions from authorities."))
+            st.success(tr("Rencana anggaran masih sesuai.", "The budget plan is within limits."))
+        st.markdown("#### 🚨 Fase tanggap darurat")
+        crisis = st.selectbox(tr("Skenario krisis", "Crisis scenario"), [
+            tr("Gempa kuat, beberapa ruang tidak dapat digunakan", "Strong earthquake; some rooms unusable"),
+            tr("Banjir mengisolasi akses utama", "Flooding isolates the main access"),
+            tr("Informasi palsu menyebar di grup sekolah", "False information spreads in school groups")])
+        response = st.selectbox(tr("Keputusan komandan", "Commander's decision"), [
+            tr("Aktifkan komando sekolah, verifikasi informasi, bagi peran, prioritaskan kelompok rentan dan koordinasi BPBD/layanan darurat",
+               "Activate school command, verify information, assign roles, prioritize vulnerable groups, coordinate with responders"),
+            tr("Sebarkan kabar yang belum terverifikasi", "Share unverified claims"),
+            tr("Biarkan setiap kelas bertindak sendiri", "Let each class act independently")])
+        if st.button(tr("Evaluasi keputusan komandan", "Evaluate command decision"), key="sma_decision"):
+            resilience = max(0, min(100, 30 + len(selected_items)*12 - max(0,spend-budget)*2))
+            if response.startswith("Aktifkan") or response.startswith("Activate"):
+                resilience = min(100, resilience+20)
+                st.success(tr("Koordinasi tepat. School Resilience Score simulasi:", "Good coordination. Simulated School Resilience Score:"))
+            else:
+                resilience = max(5, resilience-20)
+                st.warning(tr("Keputusan meningkatkan risiko. School Resilience Score simulasi:", "This decision increases risk. Simulated School Resilience Score:"))
+            st.metric("School Resilience Score", f"{resilience}/100")
+        st.info(tr("Nilai ini hanya skor permainan, bukan penilaian resmi keselamatan bangunan atau sekolah.",
+                   "This is a game score, not an official assessment of school or building safety."))
+
+    with st.expander(tr("🏅 Penghargaan dan sertifikat", "🏅 Awards and certificate")):
+        player = st.text_input(tr("Nama pemain untuk sertifikat simulasi", "Player name for simulation certificate"))
+        if st.button(tr("Buat sertifikat latihan", "Create practice certificate")):
+            if player.strip():
+                st.success(tr(f"🏅 {player} — Pahlawan Siaga SPAB. Selesaikan misi dan terus berlatih!",
+                              f"🏅 {player} — SPAB Safety Hero. Complete the missions and keep practicing!"))
+            else:
+                st.warning(tr("Masukkan nama pemain terlebih dahulu.", "Enter a player name first."))
 
 with tabs[5]:
     st.subheader(tr("Panduan dashboard","Dashboard guide"))
