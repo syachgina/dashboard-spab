@@ -37,46 +37,45 @@ def tr(id_text, en_text, ja_text):
     return ja_text
 
 # ---------- 2. TEMA MERAH BERGRADASI & PUTIH ----------
-# Aturan:
-# - Latar gelap -> semua tulisan terang (#FFFFFF)
-# - Latar terang -> semua tulisan hitam (#111111)
-# - Semua shape (termasuk sidebar, tombol, upload, delta, kartu, tabel) -> merah bergradasi
 if dark:
     BG = "#1A0406"
-    SIDEBAR_GRAD = "linear-gradient(180deg, #5A060E 0%, #380409 55%, #220205 100%)"
+    SIDEBAR_GRAD = "linear-gradient(180deg, #52060D 0%, #360409 55%, #1F0205 100%)"
     SHAPE_GRAD = "linear-gradient(135deg, #E60012 0%, #9E000D 55%, #5E040C 100%)"
     CARD_GRAD = "linear-gradient(145deg, #4A070E 0%, #2B0408 100%)"
+    TABLE_ROW_EVEN = "linear-gradient(90deg, #42060D 0%, #5C0A13 100%)"
+    TABLE_ROW_ODD = "linear-gradient(90deg, #300409 0%, #48070E 100%)"
     UPLOAD_BG = "linear-gradient(135deg, #9E000D 0%, #61050D 100%)"
     DELTA_BG = "linear-gradient(135deg, #A80010 0%, #6B060E 100%)"
     TEXT = "#FFFFFF"
-    MUTED = "#FFE4E8"
     BORDER = "#C9182B"
     RED = "#E60012"
     RED_DARK = "#7A0712"
-    PLOT = "plotly_dark"
+    PLOT_BG = "#2B0408"
+    GRID_COLOR = "rgba(255, 255, 255, 0.16)"
 else:
     BG = "#FFFFFF"
-    SIDEBAR_GRAD = "linear-gradient(180deg, #B80012 0%, #8A000D 52%, #63040D 100%)"
+    # Sidebar putih agak kemerahan bergradasi
+    SIDEBAR_GRAD = "linear-gradient(180deg, #FFFFFF 0%, #FFE6E9 55%, #FFCCD2 100%)"
     SHAPE_GRAD = "linear-gradient(135deg, #E60012 0%, #B30010 55%, #7A0610 100%)"
-    CARD_GRAD = "linear-gradient(145deg, #FFF5F6 0%, #FFE3E6 100%)"
+    CARD_GRAD = "linear-gradient(145deg, #FFF7F8 0%, #FFE4E8 100%)"
+    TABLE_ROW_EVEN = "linear-gradient(90deg, #FFE4E8 0%, #FFCCD2 100%)"
+    TABLE_ROW_ODD = "linear-gradient(90deg, #FFF5F6 0%, #FFDCE0 100%)"
     UPLOAD_BG = "linear-gradient(135deg, #D90014 0%, #8F000D 100%)"
     DELTA_BG = "linear-gradient(135deg, #C90012 0%, #850510 100%)"
-    TEXT = "#111111"       # Hitam khusus pada layar terang
-    MUTED = "#1F1F1F"
-    BORDER = "#D94857"
+    TEXT = "#111111"       # Tulisan gelap/hitam pada layar terang
+    BORDER = "#DC5A68"
     RED = "#D90012"
     RED_DARK = "#7A0610"
-    PLOT = "plotly_white"
+    PLOT_BG = "#FFF7F8"
+    GRID_COLOR = "rgba(17, 17, 17, 0.14)"
 
-# Teks di dalam sidebar: putih di mode gelap, hitam di mode terang
 SIDEBAR_TEXT = "#FFFFFF" if dark else "#111111"
-SIDEBAR_CARD = "rgba(255, 255, 255, 0.14)" if dark else "rgba(255, 255, 255, 0.88)"
+SIDEBAR_CARD = "rgba(255, 255, 255, 0.14)" if dark else "#FFFFFF"
 
 st.markdown(f"""
 <style>
 :root {{ color-scheme: {'dark' if dark else 'light'}; }}
 
-/* Latar utama & header */
 .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"],
 [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {{
   background: {BG} !important;
@@ -84,7 +83,7 @@ st.markdown(f"""
   font-family: 'Inter', 'Segoe UI', 'Hiragino Sans', sans-serif;
 }}
 
-/* Semua teks di area utama: hitam di latar terang, putih di latar gelap */
+/* Tulisan utama: hitam pada layar terang, putih pada layar gelap */
 [data-testid="stAppViewContainer"] p,
 [data-testid="stAppViewContainer"] span,
 [data-testid="stAppViewContainer"] label,
@@ -102,10 +101,10 @@ st.markdown(f"""
   color: {TEXT} !important;
 }}
 
-/* Sidebar merah bergradasi */
+/* Sidebar putih agak kemerahan */
 [data-testid="stSidebar"], [data-testid="stSidebar"] > div, [data-testid="stSidebarContent"] {{
   background: {SIDEBAR_GRAD} !important;
-  border-right: 2px solid {RED_DARK} !important;
+  border-right: 2px solid {BORDER} !important;
 }}
 [data-testid="stSidebar"] p,
 [data-testid="stSidebar"] span,
@@ -123,10 +122,10 @@ st.markdown(f"""
   color: {SIDEBAR_TEXT} !important;
 }}
 
-/* File uploader di sidebar (hilangkan tombol abu-abu/hitam bawaan) */
+/* File uploader di sidebar */
 [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {{
   background: {SIDEBAR_CARD} !important;
-  border: 2px dashed #FFFFFF !important;
+  border: 2px dashed {RED} !important;
   border-radius: 12px !important;
 }}
 [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] *,
@@ -162,7 +161,7 @@ div[data-baseweb="select"] > div, .stTextInput input, .stNumberInput input,
 [data-testid="stSidebar"] div[data-baseweb="select"] > div {{
   background: {SIDEBAR_CARD} !important;
   color: {SIDEBAR_TEXT} !important;
-  border: 1.5px solid #FFFFFF !important;
+  border: 1.5px solid {BORDER} !important;
 }}
 
 /* Dropdown menu */
@@ -179,14 +178,14 @@ ul[data-baseweb="menu"] li:hover {{
   color: #FFFFFF !important;
 }}
 
-/* Metric cards & pil delta merah bergradasi (bukan hitam) */
+/* Metric cards & pil delta */
 [data-testid="stMetric"] {{
   background: {CARD_GRAD} !important;
   border: 1.5px solid {BORDER} !important;
   border-top: 5px solid {RED} !important;
   padding: 18px !important;
   border-radius: 14px !important;
-  box-shadow: 0 6px 18px rgba(158, 0, 13, 0.14);
+  box-shadow: 0 6px 18px rgba(158, 0, 13, 0.12);
 }}
 [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {{
   color: {TEXT} !important;
@@ -209,32 +208,56 @@ ul[data-baseweb="menu"] li:hover {{
   fill: #FFFFFF !important;
 }}
 
-/* Tombol utama & tombol unduh */
+/* Tombol */
 .stButton > button, .stDownloadButton > button {{
   background: {SHAPE_GRAD} !important;
   color: #FFFFFF !important;
   border: 1px solid #FFFFFF !important;
   border-radius: 10px !important;
   font-weight: 700 !important;
-  box-shadow: 0 4px 12px rgba(158, 0, 13, 0.25);
+  box-shadow: 0 4px 12px rgba(158, 0, 13, 0.22);
 }}
 .stButton > button *, .stDownloadButton > button * {{
   color: #FFFFFF !important;
 }}
 
-/* Tabel / dataframe: shape merah bergradasi, tulisan hitam di terang & terang di gelap */
-[data-testid="stDataFrame"], [data-testid="stTable"], .stDataFrame > div {{
-  background: {CARD_GRAD} !important;
-  border: 1.5px solid {BORDER} !important;
-  border-radius: 12px !important;
+/* Tabel HTML Merah Bergradasi dengan Tulisan Gelap (Terang) / Terang (Gelap) */
+.spab-table-wrap {{
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 2px solid {RED};
+  box-shadow: 0 6px 18px rgba(158, 0, 13, 0.15);
+  margin: 12px 0 18px 0;
+  background: {CARD_GRAD};
 }}
-[data-testid="stDataFrame"] th, [data-testid="stTable"] th {{
-  background: {SHAPE_GRAD} !important;
+.spab-table {{
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}}
+.spab-table thead tr {{
+  background: linear-gradient(135deg, #7A0610 0%, #C90012 55%, #FF4D5A 100%) !important;
+}}
+.spab-table th {{
   color: #FFFFFF !important;
-  font-weight: 700 !important;
+  font-weight: 800 !important;
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 2px solid {RED_DARK};
+  white-space: nowrap;
 }}
-[data-testid="stDataFrame"] td, [data-testid="stTable"] td {{
+.spab-table tbody tr:nth-child(even) {{
+  background: {TABLE_ROW_EVEN} !important;
+}}
+.spab-table tbody tr:nth-child(odd) {{
+  background: {TABLE_ROW_ODD} !important;
+}}
+.spab-table td {{
   color: {TEXT} !important;
+  font-weight: 700;
+  padding: 11px 14px;
+  border-bottom: 1px solid {BORDER};
 }}
 
 /* Expander */
@@ -247,14 +270,14 @@ ul[data-baseweb="menu"] li:hover {{
   color: {TEXT} !important;
 }}
 
-/* Hero banner: seluruh tulisan berwarna putih */
+/* Hero banner */
 .hero {{
   background: linear-gradient(120deg, #6E050E 0%, #C90012 52%, #FF3B4A 100%);
   color: #FFFFFF !important;
   padding: 28px 34px;
   border-radius: 18px;
   border: 2px solid #FFFFFF;
-  box-shadow: 0 10px 26px rgba(158, 0, 13, 0.28);
+  box-shadow: 0 10px 26px rgba(158, 0, 13, 0.25);
   margin-bottom: 20px;
 }}
 .hero, .hero * {{
@@ -272,7 +295,7 @@ ul[data-baseweb="menu"] li:hover {{
   letter-spacing: 0.8px;
 }}
 
-/* Arena game merah bergradasi */
+/* Arena game */
 .arena-box {{
   background: {CARD_GRAD};
   border: 2px solid {BORDER};
@@ -303,6 +326,10 @@ div[data-testid="stTabs"] button[aria-selected="true"] * {{
 }}
 </style>
 """, unsafe_allow_html=True)
+
+def render_red_table(dataframe):
+    html_table = dataframe.to_html(index=False, classes="spab-table", border=0)
+    st.markdown(f'<div class="spab-table-wrap">{html_table}</div>', unsafe_allow_html=True)
 
 # ---------- 3. DATA & DATASET BAWAAN 38 PROVINSI ----------
 DATA = Path(__file__).parent / "spab_demo_indonesia.csv"
@@ -420,12 +447,12 @@ if only_high_risk:
 st.sidebar.markdown("---")
 st.sidebar.caption(f"{tr('Pembaruan Data', 'Last Sync', '最終更新')}: {datetime.now().strftime('%d %b %Y, %H:%M')}")
 
-# ---------- 5. HERO HEADER (TULISAN PUTIH) ----------
+# ---------- 5. HERO HEADER ----------
 st.markdown(f"""
 <div class="hero">
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
     <span class="badge-white">INDONESIA • SAFE SCHOOL SYSTEM • 学校防災</span>
-    <span style="font-size:12px; font-weight:800; color:#FFFFFF !important;">SPAB NASIONAL MONITORING • SPAB NATIONAL MONITORING</span>
+    <span style="font-size:12px; font-weight:800; color:#FFFFFF !important;">SPAB NASIONAL MONITORING</span>
   </div>
   <h1 style="margin:12px 0 6px; font-size:36px; font-weight:900; color:#FFFFFF !important;">SPAB INDONESIA</h1>
   <div style="font-size:18px; font-weight:700; color:#FFFFFF !important;">
@@ -465,15 +492,27 @@ coords = {
     "Papua Pegunungan": (-4.0, 139.0), "Papua Barat Daya": (-0.8, 131.3)
 }
 
-def make_plot(fig, height=430):
+def make_plot(fig, height=440):
     fig.update_layout(
-        template=PLOT,
         height=height,
-        margin=dict(l=12, r=12, t=48, b=12),
-        paper_bgcolor="#FFF5F6" if not dark else "#2B0408",
-        plot_bgcolor="#FFF5F6" if not dark else "#2B0408",
-        font=dict(color=TEXT),
-        title_font=dict(color=TEXT, size=16)
+        margin=dict(l=16, r=16, t=68, b=16),
+        paper_bgcolor=PLOT_BG,
+        plot_bgcolor=PLOT_BG,
+        font=dict(color=TEXT, size=12),
+        title=dict(font=dict(color=TEXT, size=15), y=0.96, x=0.02),
+        legend=dict(font=dict(color=TEXT, size=12), title=dict(font=dict(color=TEXT, size=12))),
+        xaxis=dict(
+            tickfont=dict(color=TEXT, size=11),
+            title=dict(font=dict(color=TEXT, size=12)),
+            gridcolor=GRID_COLOR,
+            zerolinecolor=GRID_COLOR
+        ),
+        yaxis=dict(
+            tickfont=dict(color=TEXT, size=11),
+            title=dict(font=dict(color=TEXT, size=12)),
+            gridcolor=GRID_COLOR,
+            zerolinecolor=GRID_COLOR
+        )
     )
     return fig
 
@@ -482,14 +521,14 @@ with tabs[0]:
     st.subheader(tr("Ringkasan Nasional Kesiapsiagaan SPAB", "National SPAB Preparedness Overview", "全国SPAB防災準備状況の概要"))
     c1, c2, c3, c4 = st.columns(4)
     c1.metric(tr("Provinsi Ditampilkan", "Provinces Shown", "表示州数"), f"{view.provinsi.nunique()}/38")
-    c2.metric(tr("Sekolah Terdata*", "Schools Recorded*", "登録学校数*"), f"{int(view.sekolah_terdata.sum()):,}")
-    c3.metric(tr("Skor Kesiapsiagaan*", "Preparedness Score*", "防災準備スコア*"), f"{view.skor_kesiapsiagaan.mean():.1f}/100" if len(view) else "0")
-    c4.metric(tr("Cakupan Simulasi*", "Drill Coverage*", "避難訓練実施率*"), f"{view.simulasi_pct.mean():.1f}%" if len(view) else "0%")
+    c2.metric(tr("Sekolah Terdata", "Schools Recorded", "登録学校数"), f"{int(view.sekolah_terdata.sum()):,}")
+    c3.metric(tr("Skor Kesiapsiagaan", "Preparedness Score", "防災準備スコア"), f"{view.skor_kesiapsiagaan.mean():.1f}/100" if len(view) else "0")
+    c4.metric(tr("Cakupan Simulasi", "Drill Coverage", "避難訓練実施率"), f"{view.simulasi_pct.mean():.1f}%" if len(view) else "0%")
 
     st.caption(tr(
-        "*Angka mengikuti filter aktif. Data bawaan bersifat demonstrasi antarmuka.",
-        "*Figures reflect active filters. Built-in values are interface demonstration data.",
-        "*数値は現在のフィルターに基づきます。初期データはデモ用サンプルです。"
+        "Angka mengikuti filter aktif. Data bawaan bersifat demonstrasi antarmuka.",
+        "Figures reflect active filters. Built-in values are interface demonstration data.",
+        "数値は現在のフィルターに基づきます。初期データはデモ用サンプルです。"
     ))
 
     left, right = st.columns([1.3, 1])
@@ -501,10 +540,14 @@ with tabs[0]:
             orientation="h",
             color="skor_kesiapsiagaan",
             color_continuous_scale=[[0, "#FFB3BA"], [0.5, "#E60012"], [1, "#6E050E"]],
+            labels={
+                "skor_kesiapsiagaan": tr("Skor Kesiapsiagaan", "Preparedness Score", "防災準備スコア"),
+                "provinsi": tr("Provinsi", "Province", "州")
+            },
             title=tr("Peringkat Skor Kesiapsiagaan (Top 15)", "Preparedness Score Ranking (Top 15)", "防災準備スコアランキング (上位15州)")
         )
         fig_bar.update_coloraxes(showscale=False)
-        st.plotly_chart(make_plot(fig_bar, 460), use_container_width=True)
+        st.plotly_chart(make_plot(fig_bar, 470), use_container_width=True)
 
     with right:
         risk = view.groupby("risiko_utama", dropna=False).size().reset_index(name="jumlah")
@@ -516,7 +559,8 @@ with tabs[0]:
             color_discrete_sequence=["#E60012", "#B30010", "#7A0610", "#FF4D5A", "#FF8A93", "#FFB3BA"],
             title=tr("Komposisi Risiko Utama", "Main Hazard Composition", "主要災害リスクの構成")
         )
-        st.plotly_chart(make_plot(fig_pie, 460), use_container_width=True)
+        fig_pie.update_traces(textfont=dict(color="#FFFFFF"))
+        st.plotly_chart(make_plot(fig_pie, 470), use_container_width=True)
 
 # ---------- TAB 1: PETA SATELIT & ALA GOOGLE MAPS ----------
 with tabs[1]:
@@ -629,7 +673,7 @@ with tabs[1]:
             map=map_cfg,
             height=620,
             margin=dict(l=0, r=0, t=10, b=0),
-            paper_bgcolor="#FFF5F6" if not dark else "#2B0408",
+            paper_bgcolor=PLOT_BG,
             legend=dict(
                 yanchor="top", y=0.98, xanchor="left", x=0.01,
                 bgcolor="rgba(255,245,246,0.95)" if not dark else "rgba(74,7,14,0.95)",
@@ -643,41 +687,52 @@ with tabs[1]:
 # ---------- TAB 2: ANALISIS ----------
 with tabs[2]:
     st.subheader(tr("Analisis Komponen Kesiapsiagaan", "Preparedness Component Analytics", "防災構成要素の分析"))
+    comp_col = tr("Komponen", "Component", "構成要素")
+    cov_col = tr("Cakupan (%)", "Coverage (%)", "整備率 (%)")
     components = pd.DataFrame({
-        tr("Komponen", "Component", "構成要素"): [
+        comp_col: [
             tr("Jalur Evakuasi", "Evacuation Routes", "避難経路"),
             tr("Titik Kumpul", "Assembly Points", "避難場所"),
             tr("Rambu Bencana", "Safety Signs", "防災標識"),
             tr("Simulasi Rutin", "Regular Drills", "定期避難訓練")
         ],
-        tr("Cakupan (%)", "Coverage (%)", "整備率 (%)"): [
+        cov_col: [
             round(view[c].mean(), 1) if len(view) else 0.0
             for c in ["jalur_evakuasi_pct", "titik_kumpul_pct", "rambu_pct", "simulasi_pct"]
         ]
     })
     a, b = st.columns(2)
     with a:
-        st.plotly_chart(make_plot(px.bar(
+        fig_comp = px.bar(
             components,
-            x=tr("Komponen", "Component", "構成要素"),
-            y=tr("Cakupan (%)", "Coverage (%)", "整備率 (%)"),
+            x=comp_col,
+            y=cov_col,
             color_discrete_sequence=["#C90012"],
-            range_y=[0, 100],
+            range_y=[0, 105],
             text_auto=".1f",
             title=tr("Rata-rata Cakupan Komponen SPAB", "Average SPAB Component Coverage", "SPAB構成要素の平均整備率")
-        )), use_container_width=True)
+        )
+        fig_comp.update_traces(textfont=dict(color="#FFFFFF"))
+        st.plotly_chart(make_plot(fig_comp, 440), use_container_width=True)
     with b:
-        st.plotly_chart(make_plot(px.scatter(
+        fig_scat = px.scatter(
             view,
             x="simulasi_pct",
             y="skor_kesiapsiagaan",
             size="sekolah_terdata",
             color="wilayah",
             hover_name="provinsi",
+            labels={
+                "simulasi_pct": tr("Cakupan Simulasi (%)", "Drill Coverage (%)", "避難訓練実施率 (%)"),
+                "skor_kesiapsiagaan": tr("Skor Kesiapsiagaan", "Preparedness Score", "防災準備スコア"),
+                "wilayah": tr("Kawasan", "Region", "地域")
+            },
             color_discrete_sequence=["#E60012", "#A80010", "#6E050E", "#FF4D5A", "#FF8A93", "#D93848"],
             title=tr("Hubungan Simulasi Rutin vs Skor Kesiapsiagaan", "Regular Drills vs Preparedness Score", "避難訓練実施率と防災スコアの相関")
-        )), use_container_width=True)
-    st.dataframe(components, use_container_width=True, hide_index=True)
+        )
+        st.plotly_chart(make_plot(fig_scat, 440), use_container_width=True)
+
+    render_red_table(components)
 
 # ---------- TAB 3: DATA PROVINSI ----------
 with tabs[3]:
@@ -690,7 +745,7 @@ with tabs[3]:
             table_view["risiko_utama"].astype(str).str.contains(search_q, case=False, na=False)
         )
         table_view = table_view[mask]
-    st.dataframe(table_view, use_container_width=True, hide_index=True)
+    render_red_table(table_view)
     st.download_button(
         tr("Unduh Data Terfilter (CSV)", "Download Filtered Data (CSV)", "フィルター済みデータをダウンロード (CSV)"),
         table_view.to_csv(index=False).encode("utf-8"),
@@ -698,7 +753,7 @@ with tabs[3]:
         "text/csv"
     )
 
-# ---------- TAB 4: 15 GAME SERU (5 GAME PER TINGKATAN: SD, SMP, SMA) ----------
+# ---------- TAB 4: 15 GAME SERU ----------
 with tabs[4]:
     st.subheader(tr(
         "Pusat 15 Game Aksi & Strategi SPAB (5 Game per Tingkatan)",
@@ -758,7 +813,7 @@ with tabs[4]:
             for r in range(3):
                 cols = st.columns(3)
                 for c in range(3):
-                    lbl = f"[BLOK {r+1}-{c+1}]" if st.session_state.sd2_grid[r][c] else f"[BERSIH {r+1}-{c+1}]"
+                    lbl = f"BLOK {r+1}-{c+1}" if st.session_state.sd2_grid[r][c] else f"BERSIH {r+1}-{c+1}"
                     if cols[c].button(lbl, key=f"sd2_{r}_{c}", use_container_width=True):
                         st.session_state.sd2_grid[r][c] = False
                         st.rerun()
@@ -1038,7 +1093,7 @@ with tabs[6]:
             ("risiko_tinggi", tr("1 = Risiko tinggi, 0 = Standar", "1 = High risk, 0 = Standard", "1 = 高リスク、0 = 標準")),
             ("skor_kesiapsiagaan", tr("Indeks kesiapsiagaan (0-100)", "Preparedness index (0-100)", "防災準備指数 (0-100)"))
         ], columns=[tr("Kolom", "Column", "列名"), tr("Definisi", "Definition", "定義")])
-        st.dataframe(dict_df, use_container_width=True, hide_index=True)
+        render_red_table(dict_df)
 
 # ---------- TAB 7: PANDUAN ----------
 with tabs[7]:
