@@ -17,7 +17,7 @@ st.markdown("""
 st.title("🏫 Dashboard SPAB")
 st.caption("Satuan Pendidikan Aman Bencana | Monitoring risiko, keamanan fasilitas, dan kesiapsiagaan sekolah")
 
-DATA_PATH = Path(__file__).parent / "data" / "spab_demo.csv"
+DATA_PATH = Path(__file__).parent / "spab_demo.csv"
 
 @st.cache_data
 def load_demo():
