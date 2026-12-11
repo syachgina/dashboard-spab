@@ -38,18 +38,18 @@ def tr(id_text, en_text, ja_text):
 
 # ---------- 2. TEMA MERAH & PUTIH (HITAM HANYA UNTUK TEKS MODE TERANG) ----------
 if dark:
-    # Mode Gelap: Dominan Merah Tua & Putih (Tanpa warna hitam)
+    # Mode Gelap: Latar Merah Tua Pekat & Tulisan Putih Terang (Tanpa warna hitam)
     BG = "#1A0406"
     PANEL = "#2D080C"
     CARD_ALT = "#3D0C11"
     TEXT = "#FFFFFF"
-    MUTED = "#FFD6DA"
-    BORDER = "#8B1E28"
+    MUTED = "#FFE4E6"
+    BORDER = "#9F1239"
     RED = "#E60012"
     RED2 = "#B3000E"
     PLOT = "plotly_dark"
 else:
-    # Mode Terang: Dominan Putih & Merah, Hitam hanya untuk teks utama
+    # Mode Terang: Dominan Putih & Merah, Hitam hanya untuk teks layar terang
     BG = "#FFFFFF"
     PANEL = "#FFF8F8"
     CARD_ALT = "#FFFFFF"
@@ -74,13 +74,51 @@ html, body, [class*="css"], p, span, label, li, h1, h2, h3, h4, h5, h6,
 [data-testid="stCaptionContainer"], .stSelectbox, .stRadio, .stCheckbox {{
   color: {TEXT} !important;
 }}
-[data-testid="stSidebar"] {{
+
+/* Sidebar Styling - Teks Terang saat Latar Gelap */
+[data-testid="stSidebar"], [data-testid="stSidebar"] > div {{
   background: {PANEL} !important;
   border-right: 2px solid {BORDER} !important;
 }}
-[data-testid="stSidebar"] * {{
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] span,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] div,
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] small,
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"],
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] *,
+[data-testid="stSidebar"] [data-baseweb="select"] span,
+[data-testid="stSidebar"] [data-baseweb="select"] div {{
   color: {TEXT} !important;
 }}
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {{
+  background: {CARD_ALT} !important;
+  border: 1px dashed {BORDER} !important;
+}}
+[data-testid="stSidebar"] svg {{
+  fill: {TEXT} !important;
+  color: {TEXT} !important;
+}}
+
+/* Dropdown Popup Menu */
+ul[data-baseweb="menu"], div[data-baseweb="popover"] > div {{
+  background: {CARD_ALT} !important;
+  border: 1px solid {BORDER} !important;
+}}
+ul[data-baseweb="menu"] li, ul[data-baseweb="menu"] div, ul[data-baseweb="menu"] span {{
+  color: {TEXT} !important;
+  background: {CARD_ALT} !important;
+}}
+ul[data-baseweb="menu"] li:hover {{
+  background: {RED} !important;
+  color: #FFFFFF !important;
+}}
+
 [data-testid="stMetric"] {{
   background: {CARD_ALT} !important;
   border: 1px solid {BORDER} !important;
@@ -116,6 +154,9 @@ div[data-baseweb="select"] > div, .stTextInput input, .stNumberInput input,
   box-shadow: 0 4px 12px rgba(217, 0, 18, 0.22);
   transition: all 0.2s ease;
 }}
+.stButton > button *, .stDownloadButton > button * {{
+  color: #FFFFFF !important;
+}}
 .stButton > button:hover, .stDownloadButton > button:hover {{
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(217, 0, 18, 0.35);
@@ -145,14 +186,6 @@ div[data-baseweb="select"] > div, .stTextInput input, .stNumberInput input,
   font-weight: 800;
   letter-spacing: 1px;
 }}
-.kpi-card-custom {{
-  background: {CARD_ALT};
-  border: 1px solid {BORDER};
-  border-left: 5px solid {RED};
-  padding: 16px;
-  border-radius: 12px;
-  margin-bottom: 12px;
-}}
 div[data-testid="stTabs"] button {{
   color: {TEXT} !important;
   font-weight: 600 !important;
@@ -172,7 +205,6 @@ DATA = Path(__file__).parent / "spab_demo_indonesia.csv"
 def load_demo():
     if DATA.exists():
         return pd.read_csv(DATA)
-    # Fallback lengkap 38 Provinsi jika file CSV tidak ditemukan
     sample_rows = [
         ("Aceh", "Sumatera", 420, "Gempa & Tsunami", 1, 78, 82, 75, 70, 76.3),
         ("Sumatera Utara", "Sumatera", 680, "Banjir & Longsor", 1, 72, 75, 68, 64, 69.8),
@@ -380,7 +412,7 @@ with tabs[0]:
         )
         st.plotly_chart(make_plot(fig_pie, 460), use_container_width=True)
 
-# ---------- TAB 1: PETA SATELIT & ALA GOOGLE MAPS ----------
+# ---------- TAB 1: PETA SATELIT & ALA GOOGLE MAPS (MENGGUNAKAN go.Scattermap) ----------
 with tabs[1]:
     st.subheader(tr("🛰️ Peta Geospasial Interaktif (Satelit & Google Maps Style)", "🛰️ Interactive Geospatial Map (Satellite & Google Maps Style)", "🛰️ インタラクティブ地理空間マップ（衛星・Googleマップ風）"))
 
@@ -390,7 +422,7 @@ with tabs[1]:
             tr("Mode Tampilan Peta", "Map View Mode", "地図表示モード"),
             [
                 tr("🗺️ Tampilan Google Maps (Jalan & Label)", "🗺️ Google Maps Style (Streets & Labels)", "🗺️ Googleマップ風（道路・地名）"),
-                tr("🛰️ Tampilan Satelit (Citra Bumi)", "🛰️ Satellite View (Earth Imagery)", "🛰️ 衛星写真モード（航空画像）"),
+                tr("🛰️ Tampilan Satelit (Citra Bumi)", "🛰️ Satellite View (Earth Imagery)", "🗺️ 衛星写真モード（航空画像）"),
                 tr("🌐 Peta Standar (OpenStreetMap)", "🌐 Standard Map (OpenStreetMap)", "🌐 標準マップ (OpenStreetMap)")
             ],
             horizontal=False
@@ -411,7 +443,6 @@ with tabs[1]:
             else tr("Pemantauan Standar (Merah Muda)", "Standard Monitoring (Coral)", "標準監視 (ピンク)")
         )
 
-        # Pusat peta otomatis jika memilih 1 provinsi
         center_lat = mapdf["lat"].mean() if len(mapdf) == 1 else -2.5
         center_lon = mapdf["lon"].mean() if len(mapdf) == 1 else 118.0
         effective_zoom = 7 if len(mapdf) == 1 else zoom_level
@@ -424,7 +455,7 @@ with tabs[1]:
         ]:
             sub = mapdf[mapdf["kategori_risiko"] == kat]
             if len(sub):
-                fig_map.add_trace(go.Scattermapbox(
+                fig_map.add_trace(go.Scattermap(
                     lat=sub["lat"],
                     lon=sub["lon"],
                     mode="markers+text" if show_labels else "markers",
@@ -435,10 +466,10 @@ with tabs[1]:
                         size=11,
                         color="#FFFFFF" if ("Satelit" in map_mode or "Satellite" in map_mode or "衛星" in map_mode or dark) else "#111111"
                     ),
-                    marker=go.scattermapbox.Marker(
-                        size=(sub["sekolah_terdata"] / sub["sekolah_terdata"].max() * 24 + 10) * sz_mult,
+                    marker=dict(
+                        size=(sub["sekolah_terdata"] / max(1, sub["sekolah_terdata"].max()) * 24 + 10) * sz_mult,
                         color=color_hex,
-                        opacity=0.9
+                        opacity=0.92
                     ),
                     customdata=sub[["wilayah", "sekolah_terdata", "risiko_utama", "skor_kesiapsiagaan", "simulasi_pct"]].values,
                     hovertemplate=(
@@ -451,9 +482,9 @@ with tabs[1]:
                     )
                 ))
 
-        # Konfigurasi Tile Layer ala Google Maps & Satelit Esri tanpa perlu API Key
+        # Konfigurasi MapLibre (go.Scattermap) untuk Tampilan Google Maps & Satelit Esri
         if "Satelit" in map_mode or "Satellite" in map_mode or "衛星" in map_mode:
-            mapbox_cfg = dict(
+            map_cfg = dict(
                 style="white-bg",
                 layers=[
                     {
@@ -476,26 +507,26 @@ with tabs[1]:
                 zoom=effective_zoom
             )
         elif "Google Maps" in map_mode or "Googleマップ" in map_mode:
-            mapbox_cfg = dict(
+            map_cfg = dict(
                 style="carto-positron" if not dark else "carto-darkmatter",
                 center=dict(lat=center_lat, lon=center_lon),
                 zoom=effective_zoom
             )
         else:
-            mapbox_cfg = dict(
+            map_cfg = dict(
                 style="open-street-map",
                 center=dict(lat=center_lat, lon=center_lon),
                 zoom=effective_zoom
             )
 
         fig_map.update_layout(
-            mapbox=mapbox_cfg,
+            map=map_cfg,
             height=620,
             margin=dict(l=0, r=0, t=10, b=0),
             paper_bgcolor=CARD_ALT,
             legend=dict(
                 yanchor="top", y=0.98, xanchor="left", x=0.01,
-                bgcolor="rgba(255,255,255,0.9)" if not dark else "rgba(45,8,12,0.9)",
+                bgcolor="rgba(255,255,255,0.9)" if not dark else "rgba(45,8,12,0.92)",
                 font=dict(color="#111111" if not dark else "#FFFFFF")
             )
         )
@@ -584,3 +615,164 @@ with tabs[4]:
     if level.startswith("SD") or level.startswith("Elementary") or level.startswith("小学生"):
         st.markdown(f"### 🧒 {tr('Level SD: Petualangan Siaga Cilik', 'Elementary Level: Little Safety Adventure', '小学生レベル：ちびっこ防災アドベンチャー')}")
         st.write(tr("Pilih 4 barang paling penting untuk dimasukkan ke dalam Tas Siaga Bencana!", "Select the 4 most important items to pack into your Emergency Bag!", "非常用持ち出し袋に入れる最も重要な4つのアイテムを選んでください！"))
+
+        essential = {
+            tr("Air minum", "Drinking water", "飲料水"): "💧",
+            tr("Senter", "Flashlight", "懐中電灯"): "🔦",
+            tr("Kotak P3K", "First aid kit", "救急箱"): "🩹",
+            tr("Peluit", "Whistle", "ホイッスル"): "📣"
+        }
+        distractors = {
+            tr("Boneka besar", "Large doll", "大きなぬいぐるみ"): "🧸",
+            tr("Konsol game", "Game console", "ゲーム機"): "🎮",
+            tr("Vas kaca", "Glass vase", "ガラスの花瓶"): "🏺",
+            tr("Sepatu roda", "Roller skates", "ローラースケート"): "🛼"
+        }
+        if "sd_bag" not in st.session_state:
+            st.session_state.sd_bag = []
+
+        cols = st.columns(4)
+        all_items = {**essential, **distractors}
+        for i, (item, emoji) in enumerate(all_items.items()):
+            with cols[i % 4]:
+                if st.button(f"{emoji} {item}", key=f"sd_{i}", use_container_width=True):
+                    if item not in st.session_state.sd_bag:
+                        st.session_state.sd_bag.append(item)
+
+        c_bag1, c_bag2 = st.columns([3, 1])
+        with c_bag1:
+            st.write(tr("Isi Tas Siaga:", "Bag Contents:", "バッグの中身："), ", ".join(st.session_state.sd_bag) if st.session_state.sd_bag else "—")
+        with c_bag2:
+            if st.button(tr("Kosongkan Tas", "Clear Bag", "バッグを空にする")):
+                st.session_state.sd_bag = []
+                st.rerun()
+
+        if st.button(tr("Periksa Kelengkapan Tas", "Check Emergency Bag", "バッグの中身を確認する")):
+            score = sum(x in essential for x in st.session_state.sd_bag) * 25 - sum(x in distractors for x in st.session_state.sd_bag) * 15
+            score = max(0, min(100, score))
+            st.metric(tr("Skor Kesiapan", "Readiness Score", "準備スコア"), f"{score}/100")
+            if score == 100 and len(st.session_state.sd_bag) == 4:
+                st.success(tr("🏅 Hebat! Semua barang darurat utama sudah siap.", "🏅 Awesome! All essential emergency supplies are ready.", "🏅 素晴らしい！すべての重要な防災グッズが揃いました。"))
+            else:
+                st.warning(tr("Pastikan hanya membawa air minum, senter, kotak P3K, dan peluit.", "Make sure to pack only water, flashlight, first aid kit, and whistle.", "飲料水、懐中電灯、救急箱、ホイッスルだけを入れるようにしましょう。"))
+
+    elif level.startswith("SMP") or level.startswith("Junior") or level.startswith("中学生"):
+        st.markdown(f"### 🕵️ {tr('Level SMP: Detektif Risiko Sekolah', 'Junior High Level: School Risk Detective', '中学生レベル：学校リスク探偵')}")
+        st.write(tr("Temukan seluruh titik bahaya di lingkungan sekolah sebelum simulasi gempa dimulai.", "Find all hazard spots in the school environment before the earthquake drill starts.", "地震訓練が始まる前に、学校内のすべての危険箇所を見つけてください。"))
+
+        hazards = [
+            tr("Lemari buku tinggi tidak dipaku ke dinding", "Tall bookshelf not bolted to the wall", "壁に固定されていない高い本棚"),
+            tr("Kabel listrik terkelupas dekat genangan air", "Frayed electrical wire near water", "水たまりの近くのむき出しの電気コード"),
+            tr("Pintu darurat terhalang tumpukan kardus", "Emergency exit blocked by cardboard boxes", "段ボール箱で塞がれた非常口"),
+            tr("Botol cairan kimia lab tanpa label", "Unlabeled chemical bottles in the lab", "ラベルのない実験室の薬品ボトル")
+        ]
+        found_list = st.multiselect(tr("Tandai Bahaya yang Ditemukan:", "Flag Discovered Hazards:", "発見した危険箇所を選択："), hazards)
+        st.progress(len(found_list) / len(hazards))
+        if len(found_list) == len(hazards):
+            st.success(tr("🏅 Semua 4 titik bahaya teridentifikasi! Sekolah kini lebih aman.", "🏅 All 4 hazard spots identified! The school is now safer.", "🏅 4つの危険箇所すべてを特定しました！学校がより安全になりました。"))
+
+    else:
+        st.markdown(f"### 🧭 {tr('Level SMA: Komandan Tim Siaga Bencana', 'High School Level: Disaster Response Commander', '高校生レベル：防災チーム司令官')}")
+        st.write(tr("Alokasikan anggaran terbatas untuk memaksimalkan ketangguhan sekolah.", "Allocate limited budget to maximize school resilience.", "限られた予算を配分して学校のレジリエンスを最大化してください。"))
+        budget = st.slider(tr("Anggaran Sekolah (Poin)", "School Budget (Points)", "学校予算（ポイント）"), 20, 100, 60, 10)
+        programs = {
+            tr("Audit Struktur Bangunan (30 poin)", "Building Structure Audit (30 pts)", "建物構造の安全診断 (30点)"): 30,
+            tr("Sistem Peringatan Dini (25 poin)", "Early Warning System (25 pts)", "早期警報システム (25点)"): 25,
+            tr("Pelatihan Evakuasi Inklusif (20 poin)", "Inclusive Evacuation Drill (20 pts)", "インクルーシブ避難訓練 (20点)"): 20,
+            tr("Pos Komunikasi & Anti-Hoaks (15 poin)", "Crisis Comms & Anti-Hoaks Desk (15 pts)", "危機広報・デマ対策班 (15点)"): 15
+        }
+        chosen = st.multiselect(tr("Pilih Program Prioritas:", "Select Priority Programs:", "優先プログラムを選択："), list(programs.keys()))
+        used = sum(programs[p] for p in chosen)
+        c_s1, c_s2 = st.columns(2)
+        c_s1.metric(tr("Sisa Anggaran", "Remaining Budget", "残予算"), f"{budget - used} pts")
+        res_score = min(100, 25 + len(chosen) * 18) if used <= budget else max(0, 25 + len(chosen) * 18 - (used - budget) * 2)
+        c_s2.metric(tr("Indeks Ketangguhan", "Resilience Index", "レジリエンス指数"), f"{res_score}/100")
+        if used > budget:
+            st.error(tr("⚠️ Anggaran melebihi batas! Kurangi pilihan program.", "⚠️ Budget exceeded! Reduce selected programs.", "⚠️ 予算オーバーです！プログラムを減らしてください。"))
+
+# ---------- TAB 5: ANALITIK LANJUTAN (WHAT-IF SIMULATOR & ANOMALY) ----------
+with tabs[5]:
+    st.subheader(tr("🧠 Analitik Lanjutan & Simulator What-If", "🧠 Advanced Analytics & What-If Simulator", "🧠 高度分析・What-Ifシミュレーター"))
+    st.write(tr(
+        "Simulasikan dampak peningkatan fasilitas SPAB terhadap kenaikan skor kesiapsiagaan rata-rata nasional.",
+        "Simulate the impact of upgrading SPAB facilities on the national average preparedness score.",
+        "SPAB設備の改善が全国平均防災スコアに与える影響をシミュレーションします。"
+    ))
+
+    col_w1, col_w2, col_w3 = st.columns(3)
+    with col_w1:
+        boost_evac = st.slider(tr("Tambah Cakupan Jalur Evakuasi (%)", "Boost Evacuation Routes (%)", "避難経路整備率の増加 (%)"), 0, 30, 10)
+    with col_w2:
+        boost_drill = st.slider(tr("Tambah Frekuensi Simulasi (%)", "Boost Drill Coverage (%)", "避難訓練実施率の増加 (%)"), 0, 30, 15)
+    with col_w3:
+        boost_sign = st.slider(tr("Tambah Rambu & Titik Kumpul (%)", "Boost Signs & Assembly (%)", "標識・避難場所の増加 (%)"), 0, 30, 10)
+
+    curr_avg = view["skor_kesiapsiagaan"].mean() if len(view) else 0
+    proj_avg = min(100.0, curr_avg + (boost_evac * 0.35 + boost_drill * 0.40 + boost_sign * 0.25))
+
+    m1, m2, m3 = st.columns(3)
+    m1.metric(tr("Skor Saat Ini", "Current Score", "現在のスコア"), f"{curr_avg:.1f}")
+    m2.metric(tr("Proyeksi Skor Baru", "Projected Score", "予測スコア"), f"{proj_avg:.1f}", f"+{proj_avg - curr_avg:.1f}")
+    m3.metric(tr("Target Nasional", "National Target", "国家目標値"), "85.0", f"{proj_avg - 85.0:.1f}")
+
+    st.markdown(f"#### 🚨 {tr('Deteksi Prioritas Intervensi (Skor < 70)', 'Priority Intervention Detection (Score < 70)', '優先介入エリア検出 (スコア70未満)')}")
+    low_df = view[view["skor_kesiapsiagaan"] < 70].sort_values("skor_kesiapsiagaan")
+    if len(low_df):
+        st.dataframe(low_df[["provinsi", "wilayah", "risiko_utama", "simulasi_pct", "skor_kesiapsiagaan"]], use_container_width=True, hide_index=True)
+    else:
+        st.success(tr("Seluruh provinsi pada filter ini telah mencapai skor >= 70.", "All provinces in this filter have reached a score >= 70.", "選択されたすべての州がスコア70以上を達成しています。"))
+
+# ---------- TAB 6: WORKSPACE & ADMIN ----------
+with tabs[6]:
+    st.subheader(tr("🧰 Workspace, Simpan Tampilan & Kamus Data", "🧰 Workspace, Saved Views & Data Dictionary", "🧰 ワークスペース・表示保存・データ辞書"))
+
+    col_ws1, col_ws2 = st.columns(2)
+    with col_ws1:
+        st.markdown(f"#### 🔖 {tr('Simpan Filter Tampilan (Bookmarks)', 'Save Filter View (Bookmarks)', 'フィルター設定の保存')}")
+        view_name = st.text_input(tr("Nama Tampilan", "View Name", "表示名"), placeholder="Contoh: Fokus Sumatera Risiko Tinggi")
+        if st.button(tr("Simpan Tampilan Aktif", "Save Active View", "現在の設定を保存")):
+            if view_name.strip():
+                st.session_state.saved_views[view_name] = {
+                    "provinsi": province,
+                    "kawasan": region,
+                    "min_skor": min_score,
+                    "waktu": datetime.now().strftime("%H:%M:%S")
+                }
+                st.success(tr(f"Tampilan '{view_name}' tersimpan!", f"View '{view_name}' saved!", f"表示「{view_name}」を保存しました！"))
+        if st.session_state.saved_views:
+            st.json(st.session_state.saved_views)
+
+    with col_ws2:
+        st.markdown(f"#### 📖 {tr('Kamus Data & Indikator SPAB', 'SPAB Data Dictionary', 'SPABデータ辞書')}")
+        dict_df = pd.DataFrame([
+            ("sekolah_terdata", tr("Jumlah sekolah yang masuk pendataan SPAB", "Number of schools recorded in SPAB", "SPABに登録された学校数")),
+            ("risiko_tinggi", tr("1 = Indikator kerawanan tinggi, 0 = Standar", "1 = High hazard indicator, 0 = Standard", "1 = 高リスク指標、0 = 標準")),
+            ("jalur_evakuasi_pct", tr("Persentase sekolah dengan jalur evakuasi layak", "Percentage of schools with proper evacuation routes", "適切な避難経路を持つ学校の割合")),
+            ("skor_kesiapsiagaan", tr("Indeks komposit kesiapsiagaan sekolah (0–100)", "Composite school preparedness index (0–100)", "学校防災準備総合指数 (0–100)"))
+        ], columns=[tr("Kolom", "Column", "列名"), tr("Definisi", "Definition", "定義")])
+        st.dataframe(dict_df, use_container_width=True, hide_index=True)
+
+# ---------- TAB 7: PANDUAN ----------
+with tabs[7]:
+    st.subheader(tr("📘 Panduan Penggunaan Dashboard SPAB", "📘 SPAB Dashboard User Guide", "📘 SPABダッシュボード利用ガイド"))
+    with st.expander(tr("1. Navigasi Bahasa & Tema Merah-Putih", "1. Language & Red-White Theme Navigation", "1. 言語および赤白テーマの切替"), expanded=True):
+        st.write(tr(
+            "Gunakan panel kiri (sidebar) untuk berpindah antara bahasa Indonesia, Inggris, dan Jepang (日本語). Tema terang memadukan latar putih bersih dengan aksen merah tegas dan teks hitam agar nyaman dibaca.",
+            "Use the left sidebar to switch between Indonesian, English, and Japanese (日本語). Light mode pairs crisp white backgrounds with bold red accents and black text for optimal readability.",
+            "左側のサイドバーからインドネシア語・英語・日本語を切り替えられます。ライトモードでは清潔な白背景に鮮やかな赤のアクセントと黒文字を採用しています。"
+        ))
+    with st.expander(tr("2. Mode Peta Satelit & Google Maps Style", "2. Satellite & Google Maps Style Modes", "2. 衛星写真モードとGoogleマップ風表示")):
+        st.write(tr(
+            "Pada tab Peta Satelit & Maps, Anda dapat beralih antara tampilan jalan raya modern (ala Google Maps), citra satelit bumi resolusi tinggi, dan peta standar tanpa memerlukan kunci API tambahan.",
+            "In the Satellite & Maps tab, you can switch between modern street views (Google Maps style), high-resolution satellite imagery, and standard maps without needing external API keys.",
+            "「衛星・地図マップ」タブでは、追加のAPIキーなしでGoogleマップ風の道路地図、高解像度の衛星画像、標準マップを切り替えられます。"
+        ))
+    with st.expander(tr("3. Format Unggah CSV Kustom", "3. Custom CSV Upload Format", "3. カスタムCSVアップロード形式")):
+        st.code("provinsi,wilayah,sekolah_terdata,risiko_utama,risiko_tinggi,jalur_evakuasi_pct,titik_kumpul_pct,rambu_pct,simulasi_pct,skor_kesiapsiagaan")
+
+st.markdown("---")
+st.caption(tr(
+    "Dashboard SPAB Indonesia • Edukasi dan Monitoring Kesiapsiagaan Bencana Sekolah.",
+    "SPAB Indonesia Dashboard • School Disaster Preparedness Education and Monitoring.",
+    "SPABインドネシア ダッシュボード • 学校防災教育・監視プラットフォーム"
+))
